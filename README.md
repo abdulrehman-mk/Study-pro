@@ -1,0 +1,161 @@
+# StudyWise
+
+StudyWise is an adaptive study planner for university students. A student adds their courses, exam dates, deadlines and topics, rates how ready they feel, and StudyWise ranks the topics by what needs attention first, explains every ranking, and builds a day-by-day study plan around the hours they have.
+
+This repository holds the FYP-I build: a React web app, a Flask API and a PostgreSQL database.
+
+## Features
+
+- **Accounts**: sign up with an emailed 6-digit code, sign in, sign out, forgot and reset password, and an editable profile.
+- **Courses and topics**: courses with exam date, credit hours, description and deadlines; topics with importance, confidence and readiness, in an order the student sets. Program, course and topic suggestions come from a built-in catalog.
+- **Explainable priorities**: every topic gets a 0 to 100 score and a High, Medium or Low priority, with the reasons and each factor's points shown.
+- **Study plan**: weekly study hours become stored day-by-day sessions that can be marked done or skipped.
+- **Diagnostic quizzes**: short multiple-choice checks per topic, marked on the server, that suggest a readiness state.
+- **Resources**: YouTube video suggestions per topic and a library of saved videos.
+- **Dashboard**: today's sessions, upcoming exams and deadlines, top priorities and weekly progress, in light and dark themes.
+
+The rules behind each feature (weights, thresholds, planner logic and the database tables) are described in [docs/how-it-works.md](docs/how-it-works.md).
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Frontend | React 19, Vite, Chart.js |
+| Backend | Python 3.12, Flask, psycopg2 |
+| Database | PostgreSQL (Neon in production) |
+| Email | Any SMTP provider (Gmail, Brevo, SendGrid) |
+| Videos | YouTube Data API v3 (optional) |
+| Tests and lint | pytest, Ruff, oxlint, GitHub Actions |
+
+## Project structure
+
+```
+backend/
+  app.py              Creates the Flask app, CORS, security headers and error handlers
+  routes/             API endpoints, one blueprint per area
+    common.py         Request helpers, sign-in checks and JSON serializers
+    auth.py           Sign up, sign in, sign out, password reset
+    profile.py        Profile and weekly study hours
+    courses.py        Dashboard summary, courses and deadlines
+    topics.py         Topics, readiness, ordering and history
+    planning.py       Priorities, study plan and sessions
+    quizzes.py        Diagnostic quizzes
+    resources.py      YouTube suggestions and saved videos
+    suggestions.py    Program, course and topic suggestions
+    system.py         Health check and admin endpoints
+  db/                 Database access, one module per area (tables are created in schema.py)
+  priority.py         Topic prioritization rules
+  planner.py          Study plan builder
+  quiz.py             Quiz marking and readiness suggestions
+  validators.py       Input validation for every endpoint
+  catalog.py          Program, course and topic suggestions (data in catalog_data.py)
+  email_service.py    Sends sign-up and reset codes over SMTP
+  youtube_service.py  YouTube Data API search
+  tests/              Unit tests
+frontend/
+  src/
+    App.jsx           Restores the session and switches between public pages and the workspace
+    api.js            fetch wrapper that sends the session token
+    auth/             Landing, sign in, sign up and password reset pages
+    workspace/        Signed-in pages and dialogs
+    components/       Shared UI, toasts, charts and icons
+    lib/              Router, validation, dates, formatting and program list
+    styles/           Design tokens (light and dark), base, component and page styles
+docs/
+  how-it-works.md     Rules behind priorities, the planner, quizzes and the schema
+render.yaml           One-click deployment of the API and website to Render
+```
+
+## Running it locally
+
+You need Python 3.12 or newer, Node.js 22 or newer, and a PostgreSQL database. A free [Neon](https://neon.tech) database works, and so does a local PostgreSQL.
+
+### 1. Backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env             # Windows: copy .env.example .env
+```
+
+Edit `backend/.env` and set at least `DATABASE_URL` and the SMTP settings (see the table below). Then start the API:
+
+```bash
+python app.py
+```
+
+The API runs at http://127.0.0.1:5000 and creates its tables on first start. Check it with http://127.0.0.1:5000/api/health.
+
+### 2. Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The frontend calls the API at http://localhost:5000 unless `VITE_API_URL` is set.
+
+### Environment variables
+
+Backend (`backend/.env`, template in `backend/.env.example`):
+
+| Variable | Required | What it does |
+|---|---|---|
+| `DATABASE_URL` | Yes | PostgreSQL connection string, e.g. `postgresql://user:password@host/db?sslmode=require` |
+| `SMTP_HOST`, `SMTP_PORT` | Yes | SMTP server for sign-up and reset codes |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Usually | SMTP login (for Gmail, an app password) |
+| `SMTP_FROM_EMAIL` | No | Sender shown on emails |
+| `YOUTUBE_API_KEY` | No | Turns on video suggestions. Leave empty to switch them off |
+| `FRONTEND_ORIGINS` | In production | Deployed frontend address(es) allowed by CORS, comma-separated |
+| `TRUST_PROXY` | In production | `true` only behind a reverse proxy that sets `X-Forwarded-For` |
+| `PORT` | No | API port, default 5000 |
+| `FLASK_DEBUG` | No | `true` turns on the Werkzeug debugger. Local use only |
+| `DB_POOL_MIN`, `DB_POOL_MAX` | No | Database connection pool size, default 1 and 10 |
+
+Frontend (`frontend/.env`, template in `frontend/.env.example`):
+
+| Variable | Required | What it does |
+|---|---|---|
+| `VITE_API_URL` | In production | Address of the API, e.g. `https://studywise-api.onrender.com` |
+
+`.env` files are git-ignored. Never commit real credentials.
+
+### Make an account an admin
+
+New accounts are students. Admins also see the System status page. From `backend`:
+
+```bash
+flask --app app set-role student@university.edu admin
+```
+
+Use `student` instead of `admin` to remove the role.
+
+## Tests and lint
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest            # unit tests, no database needed
+ruff check . && ruff format --check .
+
+cd ../frontend
+npm run lint
+npm run build
+```
+
+GitHub Actions runs all of these on every push and pull request.
+
+## Deployment
+
+`render.yaml` deploys the API and the website to Render's free tier, with the database on Neon.
+
+1. On https://dashboard.render.com choose **New > Blueprint** and pick this repository.
+2. When Render asks, give the API your `DATABASE_URL`, SMTP settings and optional `YOUTUBE_API_KEY`. Leave `FRONTEND_ORIGINS` and `VITE_API_URL` empty for now.
+3. After the first deploy, set `VITE_API_URL` on the **studywise** site to the API's URL, and `FRONTEND_ORIGINS` on **studywise-api** to the site's URL. Redeploy both.
+
+The free API sleeps after 15 minutes without requests, so open the site a minute before a demo.
