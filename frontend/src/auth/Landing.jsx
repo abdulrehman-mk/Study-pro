@@ -1,17 +1,9 @@
 // Public landing page: what StudyWise does, in the student's terms.
 import { ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, ClipboardCheck, Code2, ListChecks, ListOrdered, MessagesSquare, Moon, Presentation, PlayCircle, Sun } from 'lucide-react'
 import { Wordmark } from '../components/ui'
+import { PRIORITY_LABEL } from '../lib/format'
 import { StoryDemo } from './AuthStory'
 import HeroBackdrop from '../components/HeroBackdrop'
-
-// The real priority weights (backend/priority.py), shown as one bar
-const WEIGHTS = [
-  { label: 'Exam or deadline', share: 35, color: 'var(--chart-petrol)' },
-  { label: 'Importance', share: 20, color: 'var(--chart-sky)' },
-  { label: 'Quiz score', share: 20, color: 'var(--chart-sage)' },
-  { label: 'Readiness', share: 15, color: 'var(--chart-sand)' },
-  { label: 'Confidence', share: 10, color: 'var(--chart-rose)' },
-]
 
 const FEATURES = [
   { icon: ListOrdered, title: 'See what to study first', visual: 'rank' },
@@ -39,11 +31,10 @@ function FeatureVisual({ kind }) {
   if (kind === 'rank') {
     return (
       <div className="fv fv-rank">
-        {[['Memory Management', 94, 'High'], ['Indexing & B-Trees', 81, 'High'], ['Eigenvalues', 48, 'Medium']].map(([t, s, l]) => (
+        {[['Memory Management', 'High'], ['Indexing & B-Trees', 'High'], ['Eigenvalues', 'Medium']].map(([t, l]) => (
           <div key={t} className="fv-row">
             <span className="fv-name">{t}</span>
-            <span className={`badge badge-${l === 'High' ? 'urgent' : 'attention'}`}>{l}</span>
-            <span className="num">{s}</span>
+            <span className={`badge badge-${l === 'High' ? 'urgent' : 'attention'}`}>{PRIORITY_LABEL[l]}</span>
           </div>
         ))}
       </div>
@@ -114,7 +105,7 @@ export default function Landing({ theme, onToggleTheme }) {
               </div>
               <ul className="landing-points">
                 <li>Free for students</li>
-                <li>Every score explained</li>
+                <li>A clear reason for every topic</li>
               </ul>
             </div>
             <div className="landing-hero-demo story-window story-scope">
@@ -123,22 +114,6 @@ export default function Landing({ theme, onToggleTheme }) {
           </section>
         </main>
       </div>
-
-      <section className="landing-container landing-weights" aria-labelledby="weights-title">
-        <div className="landing-section-head">
-          <h2 id="weights-title" className="landing-h2">How the score works</h2>
-          <p>Five things decide which topic comes first</p>
-        </div>
-        <ul className="weights-chart">
-          {WEIGHTS.map((w) => (
-            <li key={w.label}>
-              <span className="weights-label">{w.label}</span>
-              <span className="weights-track"><span className="weights-fill" style={{ width: `${(w.share / 35) * 100}%`, '--tone': w.color }} /></span>
-              <span className="weights-share num">{w.share}%</span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <div className="landing-band">
         <section className="landing-container landing-features" aria-labelledby="features-title">

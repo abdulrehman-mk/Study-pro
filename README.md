@@ -8,7 +8,7 @@ This repository holds the FYP-I build: a React web app, a Flask API and a Postgr
 
 - **Accounts**: sign up with an emailed 6-digit code, sign in, sign out, forgot and reset password, and an editable profile.
 - **Courses and topics**: courses with exam date, credit hours, description and deadlines; topics with importance, confidence and readiness, in an order the student sets. Program, course and topic suggestions come from a built-in catalog.
-- **Explainable priorities**: every topic gets a 0 to 100 score and a High, Medium or Low priority, with the reasons and each factor's points shown.
+- **Explainable priorities**: every topic is grouped as Study first, Study soon or Can wait, with one to three plain reasons such as "Exam in 5 days". The score behind it stays on the server and in the API.
 - **Study plan**: weekly study hours become stored day-by-day sessions that can be marked done or skipped.
 - **Diagnostic quizzes**: short multiple-choice checks per topic, marked on the server, that suggest a readiness state.
 - **Resources**: YouTube videos matched to each topic and its course, search links when no API key is set, and a library of saved videos.

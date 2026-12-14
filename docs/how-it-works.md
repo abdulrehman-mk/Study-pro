@@ -15,7 +15,7 @@ Every topic gets a score from 0 to 100 and a High, Medium or Low priority, with 
 
 - **Score** = weighted average of the known factors x 100. **High** is 65 or more, **Medium** is 40 to 64, **Low** is below 40.
 - **Unknown factors are left out**, and the remaining weights are rescaled. A topic without an exam date, quiz or assessment is still ranked; it is labelled "No exam date entered" or "Assessment recommended", and an unassessed topic is never counted as weak.
-- **Every factor is shown**: the API returns each factor's weight, value and points, and the topic panel lists them under "Why this rank", so the score adds up on screen.
+- **Students see words, not numbers**: High, Medium and Low show as Study first, Study soon and Can wait, each topic lists its reasons, and the score itself is not shown. The API still returns the score and each factor's weight, value and points (`priorityScore`, `priorityFactors`), so every rank can be checked by hand.
 - **Priorities are recalculated on every request**, so they always reflect the latest exam dates and assessments. No machine learning is involved: every score can be checked by hand.
 
 ---

@@ -3,7 +3,7 @@
 // marked done or skipped. Regenerating keeps marked sessions.
 import { useState } from 'react'
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock, RefreshCw } from 'lucide-react'
-import { daysUntil, describeCountdown, formatIsoDate, formatTimestamp, parseIsoDate } from '../lib/dates'
+import { formatIsoDate, formatTimestamp, parseIsoDate } from '../lib/dates'
 import { EmptyState, Notice, SkeletonRows, Spinner } from '../components/ui'
 import { courseColor, hoursText } from '../lib/format'
 import { useToast } from '../components/toast'
@@ -50,11 +50,6 @@ export default function StudyPlan() {
   const week = weeks[Math.min(weekIndex, weeks.length - 1)] || []
   const weekHours = week.reduce((a, d) => a + d.sessions.reduce((b, s) => b + s.hours, 0), 0)
   const weekDone = week.reduce((a, d) => a + d.sessions.filter((s) => s.status === 'done').reduce((b, s) => b + s.hours, 0), 0)
-  const weekSessions = week.flatMap((d) => d.sessions)
-  const todaySessions = (plan?.days || []).find((d) => d.date === plan?.today)?.sessions || []
-  const nextExam = (courses || [])
-    .filter((c) => c.examDate && daysUntil(c.examDate) >= 0)
-    .sort((a, b) => a.examDate.localeCompare(b.examDate))[0]
   const noHours = plan.days.slice(0, 7).every((d) => !d.availableHours)
   const examDates = new Map()
   for (const c of courses || []) {
@@ -111,30 +106,6 @@ export default function StudyPlan() {
         </section>
       ) : (
         <>
-        <section className="plan-summary" aria-label="This week at a glance">
-          <div className="plan-stat plan-stat-wide">
-            <span className="plan-stat-label">{weekIndex === 0 ? 'This week' : 'Selected week'}</span>
-            <span className="plan-stat-value">{hoursText(weekDone)} <small>of {hoursText(weekHours)}</small></span>
-            <span className="plan-progress"><span style={{ width: `${weekHours ? Math.round((100 * weekDone) / weekHours) : 0}%` }} /></span>
-          </div>
-          <div className="plan-stat">
-            <span className="plan-stat-label">Sessions done</span>
-            <span className="plan-stat-value">{weekSessions.filter((x) => x.status === 'done').length} <small>of {weekSessions.length}</small></span>
-          </div>
-          <div className="plan-stat">
-            <span className="plan-stat-label">Today</span>
-            <span className="plan-stat-value">{todaySessions.length} <small>{todaySessions.length === 1 ? 'session' : 'sessions'}</small></span>
-          </div>
-          <div className="plan-stat">
-            <span className="plan-stat-label">Next exam</span>
-            {nextExam ? (
-              <>
-                <span className="plan-stat-value plan-stat-text">{nextExam.courseName}</span>
-                <span className="plan-stat-note">{describeCountdown(daysUntil(nextExam.examDate))}</span>
-              </>
-            ) : <span className="plan-stat-value plan-stat-text">None set</span>}
-          </div>
-        </section>
         <section className="panel">
           <div className="panel-head">
             <div className="week-nav">
@@ -148,6 +119,12 @@ export default function StudyPlan() {
                 <ChevronRight size={16} />
               </button>
             </div>
+            {weekHours > 0 && (
+              <span className="week-done">
+                <span className="score-track"><span className="score-fill good" style={{ width: `${(100 * weekDone) / weekHours}%`, display: 'block' }} /></span>
+                <span className="meta num">{hoursText(weekDone)} of {hoursText(weekHours)} done</span>
+              </span>
+            )}
           </div>
 
           <div className="week-grid" role="list">

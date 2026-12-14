@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { api } from '../api'
 import { daysUntil, formatIsoDate } from '../lib/dates'
-import { CourseDot, EmptyState, Menu, PriorityBadge, ReadinessBadge, ReadinessBar, ScoreBar, Segmented, SkeletonRows } from '../components/ui'
+import { CourseDot, EmptyState, Menu, PriorityBadge, ReadinessBadge, ReadinessBar, Segmented, SkeletonRows } from '../components/ui'
 import { useToast } from '../components/toast'
 import { useWorkspace } from './Workspace'
 import PageHeader from './PageHeader'
@@ -166,7 +166,7 @@ export default function CourseDetail({ courseId }) {
                             onChange={(v) => setConfidence(t, v)} disabled={savingId === t.id} />
                         </td>
                         <td className="hide-sm"><ReadinessBadge status={t.readinessStatus} /></td>
-                        <td>{p && <span className="cell-inline"><PriorityBadge level={p.priority} /><span className="hide-sm"><ScoreBar score={p.priorityScore} level={p.priority} /></span></span>}</td>
+                        <td>{p && <PriorityBadge level={p.priority} />}</td>
                         <td>
                           <Menu label={`Actions for ${t.topicName}`} icon={<MoreHorizontal size={16} />} items={[
                             { label: 'Edit topic', icon: <Pencil size={14} />, onSelect: () => setDialog({ type: 'topic', topic: t }) },

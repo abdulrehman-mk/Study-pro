@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { AlertTriangle, Check, CircleCheck, Info, X } from 'lucide-react'
 import { passwordChecks, passwordStrength } from '../lib/validation'
 import { READINESS_META, readinessMeta } from '../lib/readiness'
-import { courseColor } from '../lib/format'
+import { courseColor, PRIORITY_LABEL } from '../lib/format'
 
 // The mark: an S drawn as one study route, with a dot for where you go next
 function LogoMark({ size = 20 }) {
@@ -33,7 +33,7 @@ const PRIORITY_TONE = { High: 'urgent', Medium: 'attention', Low: 'neutral' }
 
 export function PriorityBadge({ level }) {
   if (!level) return null
-  return <span className={`badge badge-${PRIORITY_TONE[level]}`}>{level}</span>
+  return <span className={`badge badge-${PRIORITY_TONE[level]}`}>{PRIORITY_LABEL[level]}</span>
 }
 
 const READINESS_BADGE = { well: 'good', improving: 'progress', practice: 'attention', revision: 'urgent', none: 'dashed' }
@@ -41,18 +41,6 @@ const READINESS_BADGE = { well: 'good', improving: 'progress', practice: 'attent
 export function ReadinessBadge({ status }) {
   const meta = readinessMeta(status)
   return <span className={`badge badge-${READINESS_BADGE[meta.tone]}`}>{meta.short}</span>
-}
-
-export function ScoreBar({ score, level }) {
-  const tone = level === 'High' ? 'urgent' : level === 'Medium' ? 'attention' : ''
-  return (
-    <span className="score" aria-label={`Score ${score} of 100`}>
-      <span className="score-track">
-        <span className={`score-fill ${tone}`} style={{ width: `${Math.max(2, score)}%`, display: 'block' }} />
-      </span>
-      <span className="score-value">{score}</span>
-    </span>
-  )
 }
 
 // Share of topics in each readiness state, as one bar

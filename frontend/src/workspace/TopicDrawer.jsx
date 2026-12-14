@@ -6,7 +6,6 @@ import { api } from '../api'
 import { formatTimestamp } from '../lib/dates'
 import { CourseDot, Drawer, PriorityBadge, ReadinessBadge, SkeletonRows } from '../components/ui'
 import { useWorkspace } from './Workspace'
-import { FactorBreakdown } from './Priorities'
 import TopicDialog from './TopicDialog'
 import DiagnosticDialog from './DiagnosticDialog'
 import TopicVideos from './TopicVideos'
@@ -40,7 +39,7 @@ export default function TopicDrawer({ topicId, onClose }) {
         actions={<button type="button" className="icon-btn" onClick={() => setDialog('edit')} aria-label="Edit topic" title="Edit topic"><Pencil size={16} /></button>}
       >
         <dl className="topic-facts">
-          <div><dt>Priority</dt><dd>{priority ? <><PriorityBadge level={priority.priority} /> <span className="num faint">{priority.priorityScore}</span></> : '–'}</dd></div>
+          <div><dt>Priority</dt><dd>{priority ? <PriorityBadge level={priority.priority} /> : '–'}</dd></div>
           <div><dt>Readiness</dt><dd><ReadinessBadge status={topic.readinessStatus} /></dd></div>
           <div><dt>Confidence</dt><dd>{topic.confidence || <span className="faint">Not set</span>}</dd></div>
           <div><dt>Importance</dt><dd>{topic.importance || <span className="faint">Not set</span>}</dd></div>
@@ -48,8 +47,10 @@ export default function TopicDrawer({ topicId, onClose }) {
 
         {priority && (
           <section className="drawer-section">
-            <h3>Why this rank</h3>
-            <FactorBreakdown topic={priority} />
+            <h3>Why</h3>
+            <ul className="why-list">
+              {priority.priorityReasons.map((r) => <li key={r}>{r}</li>)}
+            </ul>
           </section>
         )}
 

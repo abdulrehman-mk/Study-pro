@@ -104,7 +104,6 @@ export default function Workspace({ user, onUserChange, onSignOut, theme, onTogg
     openTopic: setDrawerTopicId, addCourse: () => setAddingCourse(true), go,
   }), [user, onUserChange, courses, priorities, plan, planStale, refresh, loadPlan, generatePlan, updateSession, go])
 
-  const highCount = (priorities || []).filter((t) => t.priority === 'High').length
   const sortedCourses = [...(courses || [])].sort((a, b) => a.courseName.localeCompare(b.courseName))
   const isAdmin = user.role === 'admin'
   const activeNav = page === 'courses' && id ? 'courses' : page
@@ -142,7 +141,6 @@ export default function Workspace({ user, onUserChange, onSignOut, theme, onTogg
                 onClick={() => setNavOpen(false)} title={label}>
                 <Icon size={18} />
                 <span className="nav-label">{label}</span>
-                {p === 'priorities' && highCount > 0 && <span className="nav-count num">{highCount}</span>}
               </a>
             ))}
             {isAdmin && (

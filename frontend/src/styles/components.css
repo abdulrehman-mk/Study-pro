@@ -569,12 +569,6 @@ select.input {
 }
 
 /* ---------- Score bar and readiness bar ---------- */
-.score {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .score-track {
   width: 64px;
   height: 6px;
@@ -593,15 +587,6 @@ select.input {
 .score-fill.good { --tone: var(--chart-petrol); }
 .score-fill.urgent { --tone: var(--chart-clay); }
 .score-fill.attention { --tone: var(--chart-sand); }
-
-.score-value {
-  min-width: 22px;
-  font-family: var(--font-sans);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  text-align: right;
-}
 
 .readiness-bar {
   display: flex;

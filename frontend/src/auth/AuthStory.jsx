@@ -3,6 +3,7 @@
 // screen readers; it stops on one scene when reduced motion is preferred.
 import { useEffect, useState } from 'react'
 import HeroBackdrop from '../components/HeroBackdrop'
+import { PRIORITY_LABEL } from '../lib/format'
 
 const SCENES = [
   {
@@ -100,9 +101,7 @@ export function StoryDemo({ showText = true }) {
                     <span className="story-name">{t.name}</span>
                     <span className="story-meta">{t.reason}</span>
                   </span>
-                  <span className={`story-level level-${level(t.score).toLowerCase()}`}>{level(t.score)}</span>
-                  <span className="story-bar"><span style={{ '--w': `${t.score}%` }} /></span>
-                  <span className="story-score num">{t.score}</span>
+                  <span className={`story-level level-${level(t.score).toLowerCase()}`}>{PRIORITY_LABEL[level(t.score)]}</span>
                 </li>
               ))}
             </ul>

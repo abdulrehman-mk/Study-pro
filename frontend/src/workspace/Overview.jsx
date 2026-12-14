@@ -2,16 +2,13 @@
 // this week's progress, all from the student's own data.
 import { ArrowRight, BookOpen, CalendarDays, Plus } from 'lucide-react'
 import { addDaysIso, daysUntil, describeCountdown, parseIsoDate, todayIso } from '../lib/dates'
-import { CourseDot, EmptyState, PriorityBadge, ReadinessBar, ScoreBar, SkeletonRows } from '../components/ui'
+import { CourseDot, EmptyState, ReadinessBar, SkeletonRows } from '../components/ui'
 import { WeekHoursChart } from '../components/charts'
-import { READINESS_META, readinessMeta } from '../lib/readiness'
 import { useWorkspace } from './Workspace'
 import PageHeader from './PageHeader'
 import SessionRow from './SessionRow'
+import { TopicRow } from './Priorities'
 import { hoursText } from '../lib/format'
-
-const needsAttention = (t) =>
-  t.confidence === 'Low' || t.readinessStatus === 'Needs Practice' || t.readinessStatus === 'Needs Revision'
 
 function upcomingItems(courses) {
   const items = []
@@ -120,8 +117,6 @@ export default function Overview() {
     )
   }
 
-  const topics = courses.flatMap((c) => c.topics)
-  const attention = topics.filter(needsAttention).length
   const today = plan?.today || todayIso()
   const todays = plan?.days.find((d) => d.date === today)?.sessions || []
   const week = plan?.week
@@ -167,31 +162,6 @@ export default function Overview() {
           </>
         }
       />
-
-      <section className="stat-strip" aria-label="Summary">
-        <div className="stat">
-          <div className="stat-label">Courses</div>
-          <div className="stat-value">{courses.length}</div>
-          <div className="stat-note">{upcoming.filter((u) => u.kind === 'Exam').length} with an upcoming exam</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Topics</div>
-          <div className="stat-value">{topics.length}</div>
-          <div className="stat-note">{topics.filter((t) => t.readinessStatus === 'Not Yet Assessed').length} not yet assessed</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Need attention</div>
-          <div className="stat-value" style={attention ? { color: 'var(--urgent)' } : undefined}>{attention}</div>
-          <div className="stat-note">Practice or revision</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Sessions done this week</div>
-          <div className="stat-value">
-            {week ? week.sessionsDone : 0}<small>/{week ? week.sessions : 0}</small>
-          </div>
-          <div className="stat-note">{week ? `${hoursText(week.doneHours)} of ${hoursText(week.plannedHours)} studied` : 'No plan yet'}</div>
-        </div>
-      </section>
 
       <div className="grid-2-1">
         <section className="panel">
@@ -249,55 +219,22 @@ export default function Overview() {
         </section>
       </div>
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Top priorities</h2>
-          <button type="button" className="link-btn" onClick={() => go('/priorities')}>All priorities <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></button>
-        </div>
-        {!priorities ? (
-          <SkeletonRows rows={4} />
-        ) : top.length === 0 ? (
-          <EmptyState icon={BookOpen} title="No topics to rank yet" compact>Add topics to a course to see them ranked here.</EmptyState>
-        ) : (
-          <div className="table-wrap">
-            <table className="table stack">
-              <thead>
-                <tr>
-                  <th className="shrink">#</th>
-                  <th>Topic</th>
-                  <th className="hide-sm">Why</th>
-                  <th className="shrink">Priority</th>
-                  <th className="shrink right">Score</th>
-                </tr>
-              </thead>
-              <tbody>
-                {top.map((t, i) => (
-                  <tr key={t.id} className="clickable" onClick={() => openTopic(t.id)}>
-                    <td className="num faint hide-sm">{i + 1}</td>
-                    <td>
-                      <span className="cell-title">{t.topicName}</span>
-                      <span className="cell-sub"><CourseDot courseId={t.courseId} />{t.courseName}</span>
-                    </td>
-                    <td className="muted hide-sm">{t.priorityReasons.join(' · ')}</td>
-                    <td><PriorityBadge level={t.priority} /></td>
-                    <td className="right"><ScoreBar score={t.priorityScore} level={t.priority} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Course progress</h2>
-          <span className="meta">Hours studied of what each course needs</span>
-        </div>
-        <CourseProgress courses={courses} progress={plan?.courses} openCourse={(id) => go(`/courses/${id}`)} />
-      </section>
-
       <div className="grid-2-1">
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Study next</h2>
+            <button type="button" className="link-btn" onClick={() => go('/priorities')}>All priorities <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></button>
+          </div>
+          {!priorities ? (
+            <SkeletonRows rows={4} />
+          ) : top.length === 0 ? (
+            <EmptyState icon={BookOpen} title="No topics yet" compact>Add topics to a course to see what to study first.</EmptyState>
+          ) : (
+            <ul className="topic-rows">
+              {top.map((t) => <TopicRow key={t.id} topic={t} onOpen={openTopic} />)}
+            </ul>
+          )}
+        </section>
         <section className="panel">
           <div className="panel-head">
             <h2>This week</h2>
@@ -307,29 +244,15 @@ export default function Overview() {
             {weekDays ? <WeekHoursChart days={weekDays} /> : <SkeletonRows rows={3} />}
           </div>
         </section>
-        <section className="panel">
-          <div className="panel-head">
-            <h2>Readiness</h2>
-            <span className="meta">{topics.length} topics</span>
-          </div>
-          <div className="panel-body readiness-summary">
-            <ReadinessBar topics={topics} large />
-            <ul className="legend-list">
-              {READINESS_META.map((m) => {
-                const n = topics.filter((t) => readinessMeta(t.readinessStatus).value === m.value).length
-                return (
-                  <li key={m.value}>
-                    <span className={`dot tone-${m.tone}`} />
-                    <span>{m.short}</span>
-                    <span className="num">{n}</span>
-                    <span className="num faint">{topics.length ? Math.round((100 * n) / topics.length) : 0}%</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        </section>
       </div>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Your courses</h2>
+          <span className="meta">Hours studied of what each course needs</span>
+        </div>
+        <CourseProgress courses={courses} progress={plan?.courses} openCourse={(id) => go(`/courses/${id}`)} />
+      </section>
     </div>
   )
 }
