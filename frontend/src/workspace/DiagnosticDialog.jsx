@@ -254,7 +254,7 @@ export default function DiagnosticDialog({ topic, onClose }) {
             <span className="latest-suggest"><span className="faint small">Suggested</span> <ReadinessBadge status={latest.suggestedReadiness} /></span>
           </div>
         ) : (
-          <p className="muted">{questions.length} {questions.length === 1 ? 'question' : 'questions'} ready. Start when you are.</p>
+          <p className="muted">{questions.length} {questions.length === 1 ? 'question' : 'questions'} ready</p>
         )}
         <div className="quiz-head">
           <button type="button" className="link-btn" onClick={() => setShowQuestions((v) => !v)} aria-expanded={showQuestions}>

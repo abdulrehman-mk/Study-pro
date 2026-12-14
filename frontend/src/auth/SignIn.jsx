@@ -32,7 +32,7 @@ export default function SignIn({ onSignedIn, flash }) {
   return (
     <AuthShell
       title="Sign in"
-      subtitle="Welcome back. Pick up your study plan where you left it."
+      subtitle="Use the email you signed up with"
       footer={<>New to StudyWise? <a href="#/sign-up">Create an account</a></>}
     >
       <form className="form-stack" onSubmit={submit} noValidate>

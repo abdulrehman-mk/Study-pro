@@ -14,7 +14,7 @@ const SCENES = [
   {
     step: 'See what comes first',
     title: 'Every topic ranked, with its reasons',
-    caption: 'Exam urgency, deadlines, importance and how ready you are make one score you can check.',
+    caption: 'Exam dates, deadlines, importance and readiness set the order, and each topic says why.',
   },
   {
     step: 'Plan the week',

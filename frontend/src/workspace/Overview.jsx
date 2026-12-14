@@ -23,11 +23,6 @@ function upcomingItems(courses) {
   return items.sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind))
 }
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-}
-
 export function Countdown({ date }) {
   const days = daysUntil(date)
   return <span className={`countdown ${days <= 7 ? 'soon' : ''}`}>{describeCountdown(days)}</span>
@@ -77,7 +72,7 @@ function CourseProgress({ courses, progress, openCourse }) {
 }
 
 export default function Overview() {
-  const { user, courses, priorities, plan, go, addCourse, openTopic } = useWorkspace()
+  const { courses, priorities, plan, go, addCourse, openTopic } = useWorkspace()
 
   if (!courses) {
     return (
@@ -91,7 +86,7 @@ export default function Overview() {
   if (courses.length === 0) {
     return (
       <div className="page">
-        <PageHeader title={`Welcome, ${user.fullName.split(' ')[0]}`} description="Set up your semester in three steps" />
+        <PageHeader title="Dashboard" description="Set up your semester in three steps" />
         <ol className="onboarding">
           <li>
             <span className="num">1</span>
@@ -156,7 +151,7 @@ export default function Overview() {
   return (
     <div className="page">
       <PageHeader
-        title={`${greeting()}, ${user.fullName.split(' ')[0]}`}
+        title="Dashboard"
         description={summary}
         actions={
           <button type="button" className="btn btn-primary" onClick={() => go('/plan')}>
@@ -187,7 +182,7 @@ export default function Overview() {
               <ul className="session-list">
                 {todays.map((s) => <SessionRow key={s.id} session={s} />)}
               </ul>
-              {plannedToday.length === 0 && <p className="panel-foot-note">All of today's sessions are marked. Well done.</p>}
+              {plannedToday.length === 0 && <p className="panel-foot-note">All of today's sessions are marked</p>}
             </>
           )}
         </section>

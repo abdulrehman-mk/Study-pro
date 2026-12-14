@@ -162,7 +162,7 @@ export default function TopicVideos({ topicId, plan }) {
                   ))}
                 </ul>
               ) : (
-                <p className="faint small">No videos clearly match this topic. Try the links below.</p>
+                <p className="faint small">No videos clearly match this topic</p>
               )}
               <SearchLinks links={data.links} lead="More on" />
             </>
