@@ -417,15 +417,15 @@ a:hover .wordmark {
   font-weight: 500;
 }
 
-.story-ranked:has(.level-high) { --bar: #E58A6A; }
-.story-ranked:has(.level-medium) { --bar: #E0B054; }
+.story-ranked:has(.level-high) { --bar: #5BB8D4; }
+.story-ranked:has(.level-medium) { --bar: #9FD3E3; }
 
 .story-level.level-high {
-  color: #F5A58C;
+  color: #7CCBE2;
 }
 
 .story-level.level-medium {
-  color: #E8BE6A;
+  color: #B5DCE8;
 }
 
 .story-week {
@@ -2723,18 +2723,27 @@ a:hover .wordmark {
   background: var(--neutral);
 }
 
+/* Priority levels use the site's own petrol scale: strong, light, grey */
 .level-dot.level-high,
-.level-high .level-dot { background: var(--urgent); }
+.level-high .level-dot { background: var(--chart-petrol); }
 .level-dot.level-medium,
-.level-medium .level-dot { background: var(--attention); }
+.level-medium .level-dot { background: var(--chart-sky); }
+.level-dot.level-low,
+.level-low .level-dot { background: var(--border-strong); }
 
 .level-text {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
+  font-family: var(--font-sans);
   font-size: var(--text-small);
+  font-weight: 500;
   white-space: nowrap;
+}
+
+.level-text.level-high {
+  color: var(--text-primary);
 }
 
 .why-list {
