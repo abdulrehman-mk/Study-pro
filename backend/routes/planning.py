@@ -15,7 +15,7 @@ from db import (
     replace_planned_sessions,
     set_session_status,
 )
-from planner import MAX_PLAN_DAYS, build_plan
+from planner import MAX_PLAN_DAYS, build_plan, hours_needed
 from priority import rank_topics
 from routes.common import (
     bad_request,
@@ -108,9 +108,9 @@ def plan_response(student, status=200, warnings=None):
     for sess in sessions:
         by_day.setdefault(sess["date"], []).append(sess)
 
+    courses = get_courses_with_topics(student["id"])
     priorities = {
-        item["topic"]["id"]: (item["priority"]["level"], item["priority"]["score"])
-        for item in rank_topics(get_courses_with_topics(student["id"]))
+        item["topic"]["id"]: (item["priority"]["level"], item["priority"]["score"]) for item in rank_topics(courses)
     }
     for sess in sessions:
         level, score = priorities.get(sess["topicId"], (None, None))
@@ -138,9 +138,37 @@ def plan_response(student, status=200, warnings=None):
             "today": iso(today),
             "warnings": warnings if warnings is not None else [],
             "week": week_progress(this_week),
+            "courses": course_progress(courses, get_done_hours_by_topic(student["id"]), sessions, iso(today)),
             "days": days,
         }
     ), status
+
+
+def course_progress(courses, done_hours, sessions, today):
+    """
+    Per course: hours its topics need (planner.hours_needed), hours studied
+    in sessions marked done, and hours still planned from today on, for the
+    overview's course progress.
+    """
+    planned = {}
+    for sess in sessions:
+        if sess["status"] == "planned" and sess["date"] >= today:
+            planned[sess["courseId"]] = planned.get(sess["courseId"], 0) + sess["hours"]
+    rows = []
+    for course in courses:
+        if not course["topics"]:
+            continue
+        needed = sum(hours_needed(t) for t in course["topics"])
+        done = sum(done_hours.get(t["id"], 0.0) for t in course["topics"])
+        rows.append(
+            {
+                "courseId": course["id"],
+                "neededHours": needed,
+                "doneHours": round(done, 1),
+                "plannedHours": round(planned.get(course["id"], 0.0), 1),
+            }
+        )
+    return rows
 
 
 def week_progress(sessions):
@@ -155,9 +183,26 @@ def week_progress(sessions):
     }
 
 
+def fresh_plan(student):
+    """
+    A plan built now from the student's data, counting hours already
+    studied and today's sessions already marked done or skipped.
+    """
+    today = date.today()
+    todays = [x for x in get_sessions(student["id"], today, today) if x["status"] != "planned"]
+    return build_plan(
+        get_courses_with_topics(student["id"]),
+        get_study_hours(student["id"]),
+        today=today,
+        used_today=sum(float(x["hours"]) for x in todays),
+        done_hours=get_done_hours_by_topic(student["id"]),
+        busy_today={x["topic_id"] for x in todays},
+    )
+
+
 def current_plan_warnings(student):
     """Warnings a fresh plan would give, so the stored plan can show them too."""
-    return build_plan(get_courses_with_topics(student["id"]), get_study_hours(student["id"]))["warnings"]
+    return fresh_plan(student)["warnings"]
 
 
 @bp.route("/api/plan", methods=["GET"])
@@ -184,19 +229,9 @@ def generate_plan():
     if err:
         return err
     try:
-        today = date.today()
-        todays = [x for x in get_sessions(student["id"], today, today) if x["status"] != "planned"]
-        done_hours = get_done_hours_by_topic(student["id"])
-        plan = build_plan(
-            get_courses_with_topics(student["id"]),
-            get_study_hours(student["id"]),
-            today=today,
-            used_today=sum(float(x["hours"]) for x in todays),
-            done_hours=done_hours,
-            busy_today={x["topic_id"] for x in todays},
-        )
+        plan = fresh_plan(student)
         rows = [(sess["topic"]["id"], d["date"], sess["hours"]) for d in plan["days"] for sess in d["sessions"]]
-        replace_planned_sessions(student["id"], today, rows)
+        replace_planned_sessions(student["id"], plan["start"], rows)
         return plan_response(student, 201, warnings=plan["warnings"])
     except Exception:
         logger.exception("Error generating study plan")

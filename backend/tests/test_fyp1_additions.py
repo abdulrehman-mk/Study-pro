@@ -162,6 +162,9 @@ def test_session_status_and_id_list():
     assert validate_id_list([True])[1]
 
 
-@pytest.mark.parametrize("raw, seconds", [("PT1H2M3S", 3723), ("PT14M", 840), ("PT45S", 45), ("P1D", None), ("", None)])
+@pytest.mark.parametrize(
+    "raw, seconds",
+    [("PT1H2M3S", 3723), ("PT14M", 840), ("PT45S", 45), ("P1DT2H", 93600), ("P0D", 0), ("", None), ("1 hour", None)],
+)
 def test_parse_duration(raw, seconds):
     assert parse_duration(raw) == seconds

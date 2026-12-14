@@ -11,7 +11,7 @@ This repository holds the FYP-I build: a React web app, a Flask API and a Postgr
 - **Explainable priorities**: every topic gets a 0 to 100 score and a High, Medium or Low priority, with the reasons and each factor's points shown.
 - **Study plan**: weekly study hours become stored day-by-day sessions that can be marked done or skipped.
 - **Diagnostic quizzes**: short multiple-choice checks per topic, marked on the server, that suggest a readiness state.
-- **Resources**: YouTube video suggestions per topic and a library of saved videos.
+- **Resources**: YouTube videos matched to each topic and its course, search links when no API key is set, and a library of saved videos.
 - **Dashboard**: today's sessions, upcoming exams and deadlines, top priorities and weekly progress, in light and dark themes.
 
 The rules behind each feature (weights, thresholds, planner logic and the database tables) are described in [docs/how-it-works.md](docs/how-it-works.md).
@@ -50,7 +50,7 @@ backend/
   validators.py       Input validation for every endpoint
   catalog.py          Program, course and topic suggestions (data in catalog_data.py)
   email_service.py    Sends sign-up and reset codes over SMTP
-  youtube_service.py  YouTube Data API search
+  youtube_service.py  YouTube search and the topic check behind it
   tests/              Unit tests
 frontend/
   src/
@@ -129,7 +129,7 @@ Backend (`backend/.env`, template in `backend/.env.example`):
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Usually | SMTP login (for Gmail, an app password) |
 | `SMTP_FROM_EMAIL` | No | Sender shown on emails |
 | `PRINT_EMAIL_CODES` | No | `true` prints sign-up and reset codes in the terminal when SMTP is not set. Local use only |
-| `YOUTUBE_API_KEY` | No | Turns on video suggestions. Leave empty to switch them off |
+| `YOUTUBE_API_KEY` | No | Shows matched videos inside each topic. Empty means each topic shows search links instead |
 | `FRONTEND_ORIGINS` | In production | Deployed frontend address(es) allowed by CORS, comma-separated |
 | `TRUST_PROXY` | In production | `true` only behind a reverse proxy that sets `X-Forwarded-For` |
 | `PORT` | No | API port, default 5000 |

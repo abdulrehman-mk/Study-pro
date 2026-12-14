@@ -1,75 +1,25 @@
 // Everything about one topic in a side panel: priority explanation, readiness,
-// diagnostic check, YouTube resources and readiness history.
+// diagnostic check, learning resources and readiness history.
 import { useEffect, useState } from 'react'
-import { Bookmark, BookmarkCheck, ClipboardCheck, ExternalLink, Pencil } from 'lucide-react'
-import { api, youtubeUrl } from '../api'
+import { ClipboardCheck, Pencil } from 'lucide-react'
+import { api } from '../api'
 import { formatTimestamp } from '../lib/dates'
-import { CourseDot, Drawer, Notice, PriorityBadge, ReadinessBadge, SkeletonRows, Spinner } from '../components/ui'
-import { useToast } from '../components/toast'
+import { CourseDot, Drawer, PriorityBadge, ReadinessBadge, SkeletonRows } from '../components/ui'
 import { useWorkspace } from './Workspace'
 import { FactorBreakdown } from './Priorities'
 import TopicDialog from './TopicDialog'
 import DiagnosticDialog from './DiagnosticDialog'
-
-const formatDuration = (s) => {
-  if (!s && s !== 0) return null
-  const h = Math.floor(s / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  const sec = s % 60
-  return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
-}
-
-const formatViews = (n) => {
-  if (n === null || n === undefined) return null
-  return `${new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n)} views`
-}
-
-export function VideoItem({ video, saved, busy, onToggle, meta }) {
-  const details = [video.channelTitle, formatDuration(video.durationSeconds), formatViews(video.viewCount)].filter(Boolean).join(' · ')
-  return (
-    <li className="video">
-      <a href={youtubeUrl(video.videoId)} target="_blank" rel="noopener noreferrer" className="video-thumb">
-        <img src={video.thumbnailUrl || `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`} alt="" loading="lazy" />
-        {formatDuration(video.durationSeconds) && <span className="video-duration num">{formatDuration(video.durationSeconds)}</span>}
-      </a>
-      <div className="video-text">
-        <a href={youtubeUrl(video.videoId)} target="_blank" rel="noopener noreferrer" className="video-title">
-          {video.title} <ExternalLink size={12} aria-label="(opens YouTube)" style={{ display: 'inline', verticalAlign: '-1px' }} />
-        </a>
-        <span className="faint small">{details}</span>
-        {meta}
-      </div>
-      {onToggle && (
-        <button type="button" className={`icon-btn ${saved ? 'saved' : ''}`} onClick={onToggle} disabled={busy}
-          aria-label={saved ? `Remove ${video.title} from saved` : `Save ${video.title}`} title={saved ? 'Saved. Click to remove' : 'Save to this topic'}>
-          {busy ? <Spinner /> : saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-        </button>
-      )}
-    </li>
-  )
-}
+import TopicVideos from './TopicVideos'
 
 export default function TopicDrawer({ topicId, onClose }) {
-  const { courses, priorities } = useWorkspace()
-  const toast = useToast()
-  const [videos, setVideos] = useState(null)
-  const [videoError, setVideoError] = useState('')
+  const { courses, priorities, plan } = useWorkspace()
   const [history, setHistory] = useState(null)
-  const [busyId, setBusyId] = useState(null)
   const [dialog, setDialog] = useState(null)
 
   const course = (courses || []).find((c) => c.topics.some((t) => t.id === topicId))
   const topic = course?.topics.find((t) => t.id === topicId)
   const priority = (priorities || []).find((p) => p.id === topicId)
   const readinessKey = `${topic?.readinessStatus}|${topic?.confidence}`
-
-  useEffect(() => {
-    const controller = new AbortController()
-    api(`/api/topics/${topicId}/videos`, { signal: controller.signal })
-      .then(setVideos)
-      .catch((err) => err.name !== 'AbortError' && setVideoError(err.message))
-    return () => controller.abort()
-  }, [topicId])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -80,26 +30,6 @@ export default function TopicDrawer({ topicId, onClose }) {
   }, [topicId, readinessKey])
 
   if (!topic) return null
-
-  const savedIds = new Set((videos?.saved || []).map((v) => v.videoId))
-  const toggleVideo = async (video) => {
-    setBusyId(video.videoId)
-    setVideoError('')
-    try {
-      const saved = savedIds.has(video.videoId)
-      const data = saved
-        ? await api(`/api/topics/${topicId}/resources/${encodeURIComponent(video.videoId)}`, { method: 'DELETE' })
-        : await api(`/api/topics/${topicId}/resources`, { method: 'POST', body: { videoId: video.videoId } })
-      setVideos((v) => ({ ...v, saved: data.saved }))
-      toast(saved ? 'Video removed' : 'Video saved to topic')
-    } catch (err) {
-      setVideoError(err.message)
-    } finally {
-      setBusyId(null)
-    }
-  }
-
-  const suggested = (videos?.videos || []).filter((v) => !savedIds.has(v.videoId))
 
   return (
     <>
@@ -137,44 +67,7 @@ export default function TopicDrawer({ topicId, onClose }) {
           </div>
         </section>
 
-        <section className="drawer-section">
-          <h3>Learning resources</h3>
-          {videoError && <Notice type="error">{videoError}</Notice>}
-          {!videos ? (
-            !videoError && <SkeletonRows rows={3} />
-          ) : (
-            <>
-              {videos.saved.length > 0 && (
-                <>
-                  <p className="subhead">Saved <span className="num faint">{videos.saved.length}</span></p>
-                  <ul className="video-list">
-                    {videos.saved.map((v) => (
-                      <VideoItem key={v.videoId} video={v} saved busy={busyId === v.videoId} onToggle={() => toggleVideo(v)} />
-                    ))}
-                  </ul>
-                </>
-              )}
-              {!videos.configured ? (
-                <Notice type="info">
-                  Video suggestions are off on this server because no YouTube API key is set. Saved videos still show here.
-                </Notice>
-              ) : videos.searchError ? (
-                <Notice type="warning">{videos.searchError}</Notice>
-              ) : (
-                <>
-                  <p className="subhead">Suggested on YouTube</p>
-                  {suggested.length ? (
-                    <ul className="video-list">
-                      {suggested.map((v) => (
-                        <VideoItem key={v.videoId} video={v} busy={busyId === v.videoId} onToggle={() => toggleVideo(v)} />
-                      ))}
-                    </ul>
-                  ) : <p className="faint small">No more suggestions for this topic.</p>}
-                </>
-              )}
-            </>
-          )}
-        </section>
+        <TopicVideos key={topicId} topicId={topicId} plan={plan} />
 
         <section className="drawer-section">
           <h3>Readiness history</h3>

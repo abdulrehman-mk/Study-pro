@@ -562,6 +562,10 @@ select.input {
   .table.stack td.hide-sm {
     display: none;
   }
+
+  .table.stack.course-progress td:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---------- Score bar and readiness bar ---------- */
@@ -583,9 +587,10 @@ select.input {
   --tone: var(--chart-sage);
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 70%, white));
+  background: var(--tone);
 }
 
+.score-fill.good { --tone: var(--chart-petrol); }
 .score-fill.urgent { --tone: var(--chart-clay); }
 .score-fill.attention { --tone: var(--chart-sand); }
 
@@ -623,7 +628,7 @@ select.input {
 .readiness-bar span {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 72%, white));
+  background: var(--tone);
 }
 
 /* Readiness tones: soft chart colours, used for bar segments and legend dots */

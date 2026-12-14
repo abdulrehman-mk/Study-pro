@@ -904,7 +904,7 @@ a:hover .wordmark {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 70%, white));
+  background: var(--tone);
 }
 
 .weights-share {
@@ -2194,7 +2194,7 @@ a:hover .wordmark {
 }
 
 .day-col.today {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--chart-petrol) 12%, transparent), transparent 70%);
+  background: color-mix(in srgb, var(--chart-petrol) 6%, transparent);
 }
 
 .day-col.past .block {
@@ -2251,7 +2251,7 @@ a:hover .wordmark {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--chart-petrol), var(--chart-sky));
+  background: var(--chart-petrol);
 }
 
 .day-marker {
@@ -2355,7 +2355,7 @@ a:hover .wordmark {
 
 .plan-stat-wide {
   border-color: color-mix(in srgb, var(--chart-petrol) 30%, var(--border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--chart-petrol) 10%, var(--bg-surface)), var(--bg-surface) 70%);
+  background: var(--bg-surface);
 }
 
 .plan-stat-label {
@@ -2402,7 +2402,7 @@ a:hover .wordmark {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--chart-petrol), var(--chart-sky));
+  background: var(--chart-petrol);
 }
 
 @media (max-width: 960px) {
@@ -2617,6 +2617,48 @@ a:hover .wordmark {
   color: var(--accent);
 }
 
+.fit-tag {
+  justify-self: start;
+  color: var(--good);
+  font-weight: 500;
+}
+
+.search-links {
+  margin-top: var(--space-3);
+}
+
+.link-cards {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.link-cards a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+
+.link-cards a:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.link-cards .cell-sub {
+  grid-column: 1;
+}
+
+.link-cards svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--text-tertiary);
+}
+
 @media (max-width: 480px) {
   .video {
     grid-template-columns: 104px minmax(0, 1fr) auto;
@@ -2829,4 +2871,14 @@ a:hover .wordmark {
 .nav-item[aria-current='page'] .nav-mark,
 .tabbar a[aria-current='page'] .nav-mark {
   color: var(--accent);
+}
+
+.hours-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hours-progress .score-track {
+  width: 96px;
 }

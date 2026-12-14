@@ -31,6 +31,49 @@ export function Countdown({ date }) {
   return <span className={`countdown ${days <= 7 ? 'soon' : ''}`}>{describeCountdown(days)}</span>
 }
 
+// Per course: exam countdown, readiness and hours studied against hours needed
+function CourseProgress({ courses, progress, openCourse }) {
+  const rows = courses
+    .filter((c) => c.topics.length)
+    .map((c) => ({ course: c, p: (progress || []).find((x) => x.courseId === c.id) }))
+    .sort((a, b) => (a.course.examDate && daysUntil(a.course.examDate) >= 0 ? a.course.examDate : '9999')
+      .localeCompare(b.course.examDate && daysUntil(b.course.examDate) >= 0 ? b.course.examDate : '9999'))
+  if (!rows.length) return <EmptyState title="No topics yet" compact>Add topics to a course to follow its progress.</EmptyState>
+  return (
+    <div className="table-wrap">
+      <table className="table stack course-progress">
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th className="shrink">Exam</th>
+            <th>Readiness</th>
+            <th>Studied</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ course: c, p }) => {
+            const needed = p?.neededHours || 0
+            const done = Math.min(p?.doneHours || 0, needed)
+            return (
+              <tr key={c.id} className="clickable" onClick={() => openCourse(c.id)}>
+                <td><span className="cell-title with-dot"><CourseDot courseId={c.id} />{c.courseName}</span></td>
+                <td className="nowrap">{c.examDate && daysUntil(c.examDate) >= 0 ? <Countdown date={c.examDate} /> : <span className="faint">Not set</span>}</td>
+                <td><ReadinessBar topics={c.topics} summary /></td>
+                <td>
+                  <span className="hours-progress">
+                    <span className="score-track"><span className="score-fill good" style={{ width: `${needed ? (100 * done) / needed : 0}%`, display: 'block' }} /></span>
+                    <span className="faint small num">{hoursText(p?.doneHours || 0)} of {hoursText(needed)}</span>
+                  </span>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export default function Overview() {
   const { user, courses, priorities, plan, go, addCourse, openTopic } = useWorkspace()
 
@@ -244,6 +287,14 @@ export default function Overview() {
             </table>
           </div>
         )}
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Course progress</h2>
+          <span className="meta">Hours studied of what each course needs</span>
+        </div>
+        <CourseProgress courses={courses} progress={plan?.courses} openCourse={(id) => go(`/courses/${id}`)} />
       </section>
 
       <div className="grid-2-1">

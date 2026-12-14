@@ -5,7 +5,7 @@ import { api } from '../api'
 import { CourseDot, EmptyState, Notice, SkeletonRows } from '../components/ui'
 import { useWorkspace } from './Workspace'
 import PageHeader from './PageHeader'
-import { VideoItem } from './TopicDrawer'
+import { VideoItem } from './TopicVideos'
 
 export default function Resources() {
   const { courses, openTopic, go } = useWorkspace()
@@ -40,7 +40,7 @@ export default function Resources() {
       />
       {error && <Notice type="error">{error}</Notice>}
       {data && !data.configured && (
-        <Notice type="info">YouTube suggestions are off on this server (no API key). Videos you saved earlier still show here.</Notice>
+        <Notice type="info">Video suggestions need a YouTube API key on the server. Each topic still links to a YouTube search for it.</Notice>
       )}
 
       {data && data.resources.length > 0 && (

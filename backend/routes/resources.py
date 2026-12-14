@@ -1,5 +1,6 @@
 """YouTube video suggestions and the saved resource library."""
 
+import hashlib
 import logging
 from datetime import timedelta
 
@@ -29,6 +30,7 @@ from youtube_service import (
     YouTubeError,
     build_query,
     is_youtube_configured,
+    search_links,
     search_videos,
 )
 
@@ -87,42 +89,56 @@ def serialize_resource(r):
     }
 
 
+def cache_key(query, topic):
+    """
+    Results depend on the search and on the topic they are checked against,
+    so both are in the key. The version prefix retires results cached by
+    older ranking rules.
+    """
+    raw = "\n".join([query.lower(), topic["topic_name"].lower(), topic["course_name"].lower()])
+    return "v2:" + hashlib.sha256(raw.encode()).hexdigest()
+
+
 @bp.route("/api/topics/<int:topic_id>/videos", methods=["GET"])
 def topic_videos(topic_id):
     """
     Suggested YouTube videos for a topic, plus the ones the student saved.
-    Saved videos are returned even when the search itself fails (searchError).
+    Saved videos and search links are returned even when the search itself
+    is off or fails (searchError), so the student always has somewhere to go.
     """
     student, topic, err = owned_topic(topic_id)
     if err:
         return err
+    query = build_query(topic["topic_name"], topic["course_name"])
     try:
         saved = [serialize_resource(r) for r in get_topic_resources(topic_id)]
-        if not is_youtube_configured():
-            return jsonify({"configured": False, "videos": [], "saved": saved}), 200
+        body = {
+            "configured": is_youtube_configured(),
+            "query": query,
+            "links": search_links(query),
+            "videos": [],
+            "saved": saved,
+            "searchError": None,
+        }
+        if not body["configured"]:
+            return jsonify(body), 200
 
-        query = build_query(topic["topic_name"], topic["course_name"])
-        videos, search_error = get_cached_videos(query, VIDEO_CACHE_TTL), None
+        key = cache_key(query, topic)
+        videos = get_cached_videos(key, VIDEO_CACHE_TTL)
         if videos is None:
             allowed, retry_minutes, _ = record_and_check_rate_limit(
                 "videos", student["email"], get_client_ip(), *VIDEO_SEARCH_LIMITS
             )
             if not allowed:
-                search_error = f"Too many new video searches. Try again in {retry_minutes} minutes."
+                body["searchError"] = f"Too many new video searches. Try again in {retry_minutes} minutes."
             else:
                 try:
-                    videos = search_videos(query)
-                    store_cached_videos(query, videos)
+                    videos = search_videos(query, topic["topic_name"], topic["course_name"])
+                    store_cached_videos(key, videos)
                 except YouTubeError as e:
-                    search_error = str(e)
-        return jsonify(
-            {
-                "configured": True,
-                "videos": videos or [],
-                "saved": saved,
-                "searchError": search_error,
-            }
-        ), 200
+                    body["searchError"] = str(e)
+        body["videos"] = videos or []
+        return jsonify(body), 200
     except Exception:
         logger.exception("Error loading topic videos")
         return jsonify({"error": "Failed to load videos for this topic."}), 500
@@ -140,9 +156,10 @@ def save_resource(topic_id):
     video_id, msg = validate_video_id(data.get("videoId"))
     if msg:
         return bad_request(msg)
+    query = build_query(topic["topic_name"], topic["course_name"])
     try:
         # Title and channel come from YouTube's own results, never from the request
-        suggested = get_cached_videos(build_query(topic["topic_name"], topic["course_name"]), VIDEO_CACHE_TTL) or []
+        suggested = get_cached_videos(cache_key(query, topic), VIDEO_CACHE_TTL) or []
         video = next((v for v in suggested if v["videoId"] == video_id), None)
         if not video:
             return bad_request("This video is not among the topic's suggestions. Reload the videos and try again.")

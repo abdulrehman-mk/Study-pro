@@ -5,13 +5,6 @@ import { Bar } from 'react-chartjs-2'
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend)
 
-// Mix a #rrggbb colour toward white by `amount` (0 to 1), for soft gradients
-function lighten(hex, amount) {
-  const n = parseInt(hex.replace('#', ''), 16)
-  const mix = (c) => Math.round(c + (255 - c) * amount)
-  return `rgb(${mix((n >> 16) & 255)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`
-}
-
 // Read token values so charts follow the light or dark theme
 function useTokens() {
   const read = () => {
@@ -49,20 +42,10 @@ function useTokens() {
  */
 export function WeekHoursChart({ days }) {
   const t = useTokens()
-  // Petrol for done, warm sand for still planned, a quiet grey for free time.
-  // Each segment is rounded with a soft vertical gradient and a thin gap.
-  const fade = (color) => (ctx) => {
-    const { chart } = ctx
-    if (!chart.chartArea) return color
-    const { top, bottom } = chart.chartArea
-    const g = chart.ctx.createLinearGradient(0, top, 0, bottom)
-    g.addColorStop(0, color)
-    g.addColorStop(1, lighten(color, 0.28))
-    return g
-  }
+  // Petrol for done, warm sand for still planned, a quiet grey for free time
   const bar = {
     stack: 'study',
-    borderRadius: 6,
+    borderRadius: 4,
     borderSkipped: false,
     borderWidth: 2,
     borderColor: t.surface,
@@ -73,8 +56,8 @@ export function WeekHoursChart({ days }) {
   const data = {
     labels: days.map((d) => d.label),
     datasets: [
-      { ...bar, label: 'Done', data: days.map((d) => d.done), backgroundColor: fade(t.petrol) },
-      { ...bar, label: 'Planned', data: days.map((d) => Math.max(0, d.planned - d.done)), backgroundColor: fade(t.sand) },
+      { ...bar, label: 'Done', data: days.map((d) => d.done), backgroundColor: t.petrol },
+      { ...bar, label: 'Planned', data: days.map((d) => Math.max(0, d.planned - d.done)), backgroundColor: t.sand },
       { ...bar, label: 'Free time', data: days.map((d) => Math.max(0, d.available - d.planned)), backgroundColor: t.rest },
     ],
   }
