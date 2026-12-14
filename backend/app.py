@@ -7,12 +7,13 @@ gunicorn serves ``app:app`` (see render.yaml).
 
 import logging
 import os
+import sys
 
 import click
 from flask import Flask, jsonify
 from flask_cors import CORS
 
-from db import init_db, set_student_role
+from db import init_db, set_student_role, test_db_connection
 from routes import (
     auth,
     courses,
@@ -115,5 +116,13 @@ if __name__ == "__main__":
         port = 5000
     # Never enable the Werkzeug debugger unless explicitly requested
     debug = os.getenv("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes")
+
+    # Stop with a clear message instead of failing on every request later
+    db_check = test_db_connection()
+    if not db_check["success"]:
+        logger.error("Cannot start: %s %s", db_check["message"], db_check.get("error", ""))
+        logger.error("Fix DATABASE_URL in backend/.env, then run python app.py again.")
+        sys.exit(1)
+    logger.info("Database connected")
     logger.info("Starting StudyWise backend on http://127.0.0.1:%s", port)
     app.run(host="127.0.0.1", port=port, debug=debug)

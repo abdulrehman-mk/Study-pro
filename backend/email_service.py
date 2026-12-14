@@ -29,9 +29,18 @@ _CODE_EMAILS = {
 }
 
 
-def is_smtp_configured() -> bool:
-    """Whether the mandatory SMTP settings are present."""
+def _print_codes() -> bool:
+    """Local development only: show codes in the backend terminal instead of emailing them."""
+    return (os.getenv("PRINT_EMAIL_CODES") or "").strip().lower() in ("1", "true", "yes")
+
+
+def _smtp_settings_present() -> bool:
     return bool((os.getenv("SMTP_HOST") or "").strip() and (os.getenv("SMTP_PORT") or "").strip())
+
+
+def is_smtp_configured() -> bool:
+    """Whether codes can be delivered (SMTP settings present, or printed locally)."""
+    return _smtp_settings_present() or _print_codes()
 
 
 def send_code_email(
@@ -42,6 +51,9 @@ def send_code_email(
     Returns (sent, message); the message never contains credentials.
     """
     subject, heading, intro, ignore_note = _CODE_EMAILS[purpose]
+    if _print_codes() and not _smtp_settings_present():
+        logger.warning("%s code for %s: %s", purpose.capitalize(), to_email, code)
+        return True, "Code printed to the terminal."
     name = (recipient_name or "").strip() or "there"
     validity = f"The code expires in {valid_minutes} minutes and works once. Never share it with anyone."
 
@@ -98,7 +110,7 @@ StudyWise
 
 
 def _send(message) -> tuple[bool, str]:
-    if not is_smtp_configured():
+    if not _smtp_settings_present():
         return False, "SMTP is not configured."
 
     host = os.getenv("SMTP_HOST", "").strip()

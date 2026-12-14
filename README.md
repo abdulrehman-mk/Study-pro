@@ -90,13 +90,21 @@ pip install -r requirements.txt
 cp .env.example .env             # Windows: copy .env.example .env
 ```
 
-Edit `backend/.env` and set at least `DATABASE_URL` and the SMTP settings (see the table below). Then start the API:
+Edit `backend/.env` and set `DATABASE_URL` to your real database (the sample value in the file does not work). For a local PostgreSQL, create an empty database called `studywise` first (in pgAdmin, or `psql -U postgres -c "CREATE DATABASE studywise;"`), then use:
+
+```
+DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/studywise
+```
+
+For a Neon database, paste the connection string from the Neon dashboard. Sign-up codes are emailed, so also fill in the SMTP settings. To try it locally without email, leave `SMTP_HOST` empty and set `PRINT_EMAIL_CODES=true`: the code then appears in the backend terminal.
+
+Then start the API:
 
 ```bash
 python app.py
 ```
 
-The API runs at http://127.0.0.1:5000 and creates its tables on first start. Check it with http://127.0.0.1:5000/api/health.
+The terminal should show `Database connected`. The API runs at http://127.0.0.1:5000 and creates its tables on first start. If it stops with `Cannot start: ...`, `DATABASE_URL` is missing or wrong. A fresh database has no accounts, so create one with **Create an account** before signing in.
 
 ### 2. Frontend
 
@@ -120,6 +128,7 @@ Backend (`backend/.env`, template in `backend/.env.example`):
 | `SMTP_HOST`, `SMTP_PORT` | Yes | SMTP server for sign-up and reset codes |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Usually | SMTP login (for Gmail, an app password) |
 | `SMTP_FROM_EMAIL` | No | Sender shown on emails |
+| `PRINT_EMAIL_CODES` | No | `true` prints sign-up and reset codes in the terminal when SMTP is not set. Local use only |
 | `YOUTUBE_API_KEY` | No | Turns on video suggestions. Leave empty to switch them off |
 | `FRONTEND_ORIGINS` | In production | Deployed frontend address(es) allowed by CORS, comma-separated |
 | `TRUST_PROXY` | In production | `true` only behind a reverse proxy that sets `X-Forwarded-For` |

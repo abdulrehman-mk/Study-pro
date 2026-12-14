@@ -315,7 +315,7 @@ def test_db_connection():
     if not db_url or "username:password" in db_url:
         return {
             "success": False,
-            "message": "DATABASE_URL is not configured yet. Add your Neon connection string to backend/.env.",
+            "message": "DATABASE_URL is not configured yet. Add your PostgreSQL connection string to backend/.env.",
         }
 
     conn = None
