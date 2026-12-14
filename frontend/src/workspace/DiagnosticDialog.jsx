@@ -4,7 +4,7 @@
 // the student may accept. Only the latest result is kept on screen; a full
 // quiz system with history is FYP-II.
 import { useEffect, useState } from 'react'
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { api } from '../api'
 import { formatTimestamp } from '../lib/dates'
 import { Dialog, Notice, ReadinessBadge, SkeletonRows, Spinner } from '../components/ui'
@@ -19,6 +19,8 @@ export default function DiagnosticDialog({ topic, onClose }) {
   const [form, setForm] = useState(EMPTY)
   const [editingId, setEditingId] = useState(null)
   const [answers, setAnswers] = useState({})
+  const [step, setStep] = useState(0)
+  const [showQuestions, setShowQuestions] = useState(false)
   const [result, setResult] = useState(null)
   const [readiness, setReadiness] = useState(topic.readinessStatus)
   const [error, setError] = useState('')
@@ -54,16 +56,19 @@ export default function DiagnosticDialog({ topic, onClose }) {
     setMode('edit')
   }
 
-  const saveQuestion = async () => {
+  const saveQuestion = async (another = false) => {
     const options = form.options.map((o) => o.trim())
     if (form.question.trim().length < 5) return setError('Write a question of at least 5 characters.')
-    if (options.some((o) => !o)) return setError('Fill in every option, or remove the empty ones.')
-    if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return setError('Each option must be different.')
+    if (options.some((o) => !o)) return setError('Fill in every answer, or remove the empty ones.')
+    if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) return setError('Each answer must be different.')
     const body = { question: form.question.trim(), options, correctIndex: form.correctIndex, explanation: form.explanation.trim() || null }
     const data = editingId ? await send(`${base}/questions/${editingId}`, 'PUT', body) : await send(`${base}/questions`, 'POST', body)
     if (data) {
       setQuiz(data)
-      setMode('overview')
+      if (another && data.questions.length < limits.maxQuestions) {
+        setEditingId(null)
+        setForm(EMPTY)
+      } else setMode('overview')
     }
   }
 
@@ -88,7 +93,17 @@ export default function DiagnosticDialog({ topic, onClose }) {
   const onSubmit = (e) => {
     e.preventDefault()
     if (mode === 'edit') saveQuestion()
-    else if (mode === 'take') submitAnswers()
+    else if (mode === 'take') {
+      if (step < questions.length - 1) setStep(step + 1)
+      else submitAnswers()
+    }
+  }
+
+  const start = () => {
+    setAnswers({})
+    setStep(0)
+    setError('')
+    setMode('take')
   }
 
   const setOption = (i, value) => setForm((f) => ({ ...f, options: f.options.map((o, j) => (j === i ? value : o)) }))
@@ -99,7 +114,7 @@ export default function DiagnosticDialog({ topic, onClose }) {
   }))
 
   const answered = Object.keys(answers).length
-  const titles = { overview: 'Diagnostic check', edit: editingId ? 'Edit question' : 'Add question', take: 'Answer the questions', result: 'Your result' }
+  const titles = { overview: 'Diagnostic check', edit: editingId ? 'Edit question' : 'Add question', take: `Question ${step + 1} of ${questions.length}`, result: 'Your result' }
   const latest = quiz?.latestAttempt
 
   let body
@@ -107,16 +122,20 @@ export default function DiagnosticDialog({ topic, onClose }) {
   else if (mode === 'edit') {
     body = (
       <>
+        <p className="faint small">Question {editingId ? questions.findIndex((q) => q.id === editingId) + 1 : questions.length + 1} of up to {limits.maxQuestions}</p>
         <div className="field">
           <label htmlFor="q-text">Question</label>
-          <textarea id="q-text" className="input" rows={2} maxLength={300} value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} autoFocus />
+          <textarea id="q-text" key={editingId ?? `new-${questions.length}`} className="input" rows={2} maxLength={300} value={form.question}
+            placeholder="For example: Which traversal of a BST gives the keys in sorted order?"
+            onChange={(e) => setForm({ ...form, question: e.target.value })} autoFocus />
         </div>
         <fieldset className="field quiz-options">
-          <legend className="field-label">Options, select the correct one</legend>
+          <legend className="field-label">Answers <span className="faint">· tick the right one</span></legend>
           {form.options.map((opt, i) => (
-            <div key={i} className="quiz-option-row">
-              <input type="radio" name="correct" aria-label={`Option ${i + 1} is correct`} checked={form.correctIndex === i} onChange={() => setForm({ ...form, correctIndex: i })} />
-              <input className="input" maxLength={150} placeholder={`Option ${i + 1}`} value={opt} onChange={(e) => setOption(i, e.target.value)} />
+            <div key={i} className={`quiz-option-row ${form.correctIndex === i ? 'is-right' : ''}`}>
+              <input type="radio" name="correct" aria-label={`Answer ${i + 1} is the right one`} checked={form.correctIndex === i} onChange={() => setForm({ ...form, correctIndex: i })} />
+              <input className="input" maxLength={150} placeholder={`Answer ${i + 1}`} value={opt} onChange={(e) => setOption(i, e.target.value)} />
+              {form.correctIndex === i && <span className="right-tag small">Right</span>}
               {form.options.length > limits.minOptions && (
                 <button type="button" className="icon-btn" onClick={() => removeOption(i)} aria-label={`Remove option ${i + 1}`}><X size={14} /></button>
               )}
@@ -124,114 +143,128 @@ export default function DiagnosticDialog({ topic, onClose }) {
           ))}
           {form.options.length < limits.maxOptions && (
             <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setForm({ ...form, options: [...form.options, ''] })}>
-              <Plus size={14} /> Add option
+              <Plus size={14} /> Add answer
             </button>
           )}
         </fieldset>
         <div className="field">
-          <label htmlFor="q-expl">Explanation (optional, shown after answering)</label>
+          <label htmlFor="q-expl">Why it's right <span className="faint">(optional, shown after the check)</span></label>
           <textarea id="q-expl" className="input" rows={2} maxLength={300} value={form.explanation} onChange={(e) => setForm({ ...form, explanation: e.target.value })} />
         </div>
       </>
     )
   } else if (mode === 'take') {
+    const q = questions[step]
     body = (
-      <ol className="quiz-take">
-        {questions.map((q, n) => (
+      <div className="quiz-step">
+        <div className="quiz-progress" aria-hidden="true">
+          {questions.map((x, i) => <span key={x.id} className={i < step ? 'done' : i === step ? 'now' : ''} />)}
+        </div>
+        <fieldset key={q.id}>
+          <legend className="quiz-q quiz-q-lg">{q.question}</legend>
+          {q.options.map((opt, i) => (
+            <label key={i} className={`quiz-choice ${answers[q.id] === i ? 'chosen' : ''}`}>
+              <input type="radio" name={`q${q.id}`} checked={answers[q.id] === i} onChange={() => setAnswers({ ...answers, [q.id]: i })} />
+              <span>{opt}</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+    )
+  } else if (mode === 'result' && result) {
+    const byId = Object.fromEntries(questions.map((q) => [q.id, q]))
+    const matches = readiness === result.suggestedReadiness
+    body = (
+      <>
+        <div className="quiz-score">
+          <span className="quiz-score-main">{result.correct} of {result.total} right</span>
+        </div>
+        <div className="quiz-suggest">
+          <p className="quiz-suggest-row">
+            <span className="muted">Suggested readiness</span> <ReadinessBadge status={result.suggestedReadiness} />
+          </p>
+          {matches ? (
+            <p className="small" style={{ color: 'var(--good)' }}><Check size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> Your readiness is set to this</p>
+          ) : (
+            <div className="quiz-suggest-actions">
+              <button type="button" className="btn btn-primary btn-sm" onClick={accept} disabled={busy}>Use this</button>
+              <span className="faint small">or keep <ReadinessBadge status={readiness} /></span>
+            </div>
+          )}
+        </div>
+        <details className="quiz-details">
+          <summary>Review answers <ChevronDown size={14} aria-hidden="true" /></summary>
+          <ol className="quiz-review">
+            {result.results.map((r, n) => {
+              const q = byId[r.questionId]
+              if (!q) return null
+              return (
+                <li key={r.questionId} className={r.isCorrect ? 'right' : 'wrong'}>
+                  <p className="quiz-q">{n + 1}. {q.question}</p>
+                  <p className="small">
+                    {r.isCorrect ? 'Right: ' : r.chosen === null || r.chosen === undefined ? 'Skipped. Answer: ' : `You chose "${q.options[r.chosen] ?? '?'}". Answer: `}
+                    <strong>{q.options[r.correctIndex]}</strong>
+                  </p>
+                  {r.explanation && <p className="muted small">{r.explanation}</p>}
+                </li>
+              )
+            })}
+          </ol>
+        </details>
+      </>
+    )
+  } else {
+    const questionList = (
+      <ol className="quiz-list">
+        {questions.map((q) => (
           <li key={q.id}>
-            <fieldset>
-              <legend className="quiz-q">{n + 1}. {q.question}</legend>
-              {q.options.map((opt, i) => (
-                <label key={i} className="quiz-choice">
-                  <input type="radio" name={`q${q.id}`} checked={answers[q.id] === i} onChange={() => setAnswers({ ...answers, [q.id]: i })} />
-                  <span>{opt}</span>
-                </label>
-              ))}
-            </fieldset>
+            <span>
+              <span className="quiz-q">{q.question}</span>
+              <span className="cell-sub">Answer: {q.options[q.correctIndex]}</span>
+            </span>
+            <span className="row-actions">
+              <button type="button" className="icon-btn" onClick={() => startEdit(q)} aria-label="Edit question" disabled={busy}><Pencil size={14} /></button>
+              <button type="button" className="icon-btn danger" disabled={busy} aria-label="Delete question"
+                onClick={async () => { const d = await send(`${base}/questions/${q.id}`, 'DELETE'); if (d) setQuiz(d) }}>
+                <Trash2 size={14} />
+              </button>
+            </span>
           </li>
         ))}
       </ol>
     )
-  } else if (mode === 'result' && result) {
-    const byId = Object.fromEntries(questions.map((q) => [q.id, q]))
-    body = (
+    body = questions.length === 0 ? (
       <>
-        <div className="quiz-score">
-          <span className="num">{result.scorePercent}%</span>
-          <span className="muted">{result.correct} of {result.total} correct</span>
-        </div>
-        <div className="quiz-suggest">
-          <p>{result.reason}</p>
-          <p className="quiz-suggest-row">
-            <span className="faint small">Current</span> <ReadinessBadge status={readiness} />
-            <span className="faint small">Suggested</span> <ReadinessBadge status={result.suggestedReadiness} />
-          </p>
-          {readiness === result.suggestedReadiness ? (
-            <p className="small" style={{ color: 'var(--good)' }}><Check size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> Readiness matches your result.</p>
-          ) : (
-            <button type="button" className="btn btn-primary btn-sm" style={{ justifySelf: 'start' }} onClick={accept} disabled={busy}>
-              Set readiness to {result.suggestedReadiness}
-            </button>
-          )}
-        </div>
-        <ol className="quiz-review">
-          {result.results.map((r, n) => {
-            const q = byId[r.questionId]
-            if (!q) return null
-            return (
-              <li key={r.questionId} className={r.isCorrect ? 'right' : 'wrong'}>
-                <p className="quiz-q">{n + 1}. {q.question}</p>
-                <p className="small">
-                  {r.isCorrect ? 'Correct: ' : r.chosen === null || r.chosen === undefined ? 'Skipped. Answer: ' : `You chose "${q.options[r.chosen] ?? '?'}". Answer: `}
-                  <strong>{q.options[r.correctIndex]}</strong>
-                </p>
-                {r.explanation && <p className="muted small">{r.explanation}</p>}
-              </li>
-            )
-          })}
+        <ol className="quiz-steps">
+          <li><span className="num">1</span>Write a few short questions on this topic, up to {limits.maxQuestions}</li>
+          <li><span className="num">2</span>Answer them one at a time</li>
+          <li><span className="num">3</span>See how ready you are, and update your readiness if you agree</li>
         </ol>
+        <p className="faint small">Questions from your notes or past papers work best. Every check asks all of them.</p>
+        <button type="button" className="btn btn-secondary" style={{ justifySelf: 'start' }} onClick={() => startEdit(null)}>
+          <Plus size={14} /> Write the first question
+        </button>
       </>
-    )
-  } else {
-    body = (
+    ) : (
       <>
-        <p className="muted">
-          Write a few multiple-choice questions on this topic, then answer them to check how ready you are. The score
-          suggests a readiness state and counts towards the topic's priority.
-        </p>
-        {latest && (
+        {latest ? (
           <div className="latest-result">
-            <span className="num latest-score">{latest.scorePercent}%</span>
-            <span className="muted small">Last check {formatTimestamp(latest.takenAt)}, {latest.correct} of {latest.total} correct, suggested {latest.suggestedReadiness}</span>
+            <span className="strong">{latest.correct} of {latest.total} right</span>
+            <span className="muted small">Last check {formatTimestamp(latest.takenAt)}</span>
+            <span className="latest-suggest"><span className="faint small">Suggested</span> <ReadinessBadge status={latest.suggestedReadiness} /></span>
           </div>
+        ) : (
+          <p className="muted">{questions.length} {questions.length === 1 ? 'question' : 'questions'} ready. Start when you are.</p>
         )}
         <div className="quiz-head">
-          <h3 className="field-label">Questions <span className="faint num">{questions.length}/{limits.maxQuestions}</span></h3>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => startEdit(null)} disabled={questions.length >= limits.maxQuestions}>
+          <button type="button" className="link-btn" onClick={() => setShowQuestions((v) => !v)} aria-expanded={showQuestions}>
+            {showQuestions ? 'Hide' : 'Show'} your questions ({questions.length} of {limits.maxQuestions})
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(null)} disabled={questions.length >= limits.maxQuestions}>
             <Plus size={14} /> Add question
           </button>
         </div>
-        {questions.length === 0 ? (
-          <p className="faint small">No questions yet.</p>
-        ) : (
-          <ol className="quiz-list">
-            {questions.map((q) => (
-              <li key={q.id}>
-                <span>
-                  <span className="quiz-q">{q.question}</span>
-                  <span className="cell-sub">Answer: {q.options[q.correctIndex]}</span>
-                </span>
-                <span className="row-actions">
-                  <button type="button" className="icon-btn" onClick={() => startEdit(q)} aria-label="Edit question" disabled={busy}><Pencil size={14} /></button>
-                  <button type="button" className="icon-btn danger" disabled={busy} aria-label="Delete question"
-                    onClick={async () => { const d = await send(`${base}/questions/${q.id}`, 'DELETE'); if (d) setQuiz(d) }}>
-                    <Trash2 size={14} />
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
+        {showQuestions && questionList}
       </>
     )
   }
@@ -240,25 +273,30 @@ export default function DiagnosticDialog({ topic, onClose }) {
     overview: (
       <>
         <button type="button" className="btn btn-secondary" onClick={onClose}>Close</button>
-        <button type="button" className="btn btn-primary" onClick={() => { setAnswers({}); setError(''); setMode('take') }} disabled={!questions.length}>Start check</button>
+        <button type="button" className="btn btn-primary" onClick={start} disabled={!questions.length}>{latest ? 'Take it again' : 'Start check'}</button>
       </>
     ),
     edit: (
       <>
-        <button type="button" className="btn btn-secondary" onClick={() => { setError(''); setMode('overview') }} disabled={busy}>Cancel</button>
+        <button type="button" className="btn btn-ghost foot-left" onClick={() => { setError(''); setMode('overview') }} disabled={busy}>Cancel</button>
+        {!editingId && questions.length + 1 < limits.maxQuestions && (
+          <button type="button" className="btn btn-secondary" onClick={() => saveQuestion(true)} disabled={busy}>Save and add another</button>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy && <Spinner />} Save question</button>
       </>
     ),
     take: (
       <>
-        <span className="faint small foot-left">{answered} of {questions.length} answered</span>
-        <button type="button" className="btn btn-secondary" onClick={() => setMode('overview')} disabled={busy}>Cancel</button>
-        <button type="submit" className="btn btn-primary" disabled={busy || !answered}>{busy && <Spinner />} Submit answers</button>
+        <button type="button" className="btn btn-ghost foot-left" onClick={() => setMode('overview')} disabled={busy}>Stop</button>
+        <button type="button" className="btn btn-secondary" onClick={() => setStep(step - 1)} disabled={busy || step === 0}>Back</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || (step === questions.length - 1 && !answered)}>
+          {busy && <Spinner />} {step < questions.length - 1 ? 'Next' : 'See result'}
+        </button>
       </>
     ),
     result: (
       <>
-        <button type="button" className="btn btn-secondary" onClick={() => setMode('overview')}>Back to questions</button>
+        <button type="button" className="btn btn-secondary" onClick={() => setMode('overview')}>Back</button>
         <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
       </>
     ),

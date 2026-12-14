@@ -1,5 +1,6 @@
-// Everything about one topic in a side panel: priority explanation, readiness,
-// diagnostic check, learning resources and readiness history.
+// Everything about one topic in a side panel, in the order a student uses
+// it: what to do and why, how ready they are (with the diagnostic check),
+// videos, then how readiness changed.
 import { useEffect, useState } from 'react'
 import { ClipboardCheck, Pencil } from 'lucide-react'
 import { api } from '../api'
@@ -36,46 +37,56 @@ export default function TopicDrawer({ topicId, onClose }) {
         title={topic.topicName}
         subtitle={<><CourseDot courseId={course.id} />{course.courseName}</>}
         onClose={onClose}
+        wide
         actions={<button type="button" className="icon-btn" onClick={() => setDialog('edit')} aria-label="Edit topic" title="Edit topic"><Pencil size={16} /></button>}
       >
-        <dl className="topic-facts">
-          <div><dt>Priority</dt><dd>{priority ? <PriorityBadge level={priority.priority} /> : '–'}</dd></div>
-          <div><dt>Readiness</dt><dd><ReadinessBadge status={topic.readinessStatus} /></dd></div>
-          <div><dt>Confidence</dt><dd>{topic.confidence || <span className="faint">Not set</span>}</dd></div>
-          <div><dt>Importance</dt><dd>{topic.importance || <span className="faint">Not set</span>}</dd></div>
-        </dl>
+        {/* 1. What to do with this topic, and why */}
+        <section className="topic-card">
+          <h3>Priority</h3>
+          {priority ? (
+            <>
+              <p className="topic-card-lead"><PriorityBadge level={priority.priority} /></p>
+              <ul className="why-list">
+                {priority.priorityReasons.map((r) => <li key={r}>{r}</li>)}
+              </ul>
+            </>
+          ) : <p className="faint small">Worked out once the topic is saved.</p>}
+        </section>
 
-        {priority && (
-          <section className="drawer-section">
-            <h3>Why</h3>
-            <ul className="why-list">
-              {priority.priorityReasons.map((r) => <li key={r}>{r}</li>)}
-            </ul>
-          </section>
-        )}
-
-        <section className="drawer-section">
-          <h3>Diagnostic check</h3>
+        {/* 2. How ready the student is, and the check that tests it */}
+        <section className="topic-card">
+          <div className="topic-card-head">
+            <h3>Readiness</h3>
+            <button type="button" className="link-btn" onClick={() => setDialog('edit')}>Update</button>
+          </div>
+          <dl className="topic-facts">
+            <div><dt>State</dt><dd><ReadinessBadge status={topic.readinessStatus} /></dd></div>
+            <div><dt>Confidence</dt><dd>{topic.confidence || <span className="faint">Not set</span>}</dd></div>
+            <div><dt>Importance</dt><dd>{topic.importance || <span className="faint">Not set</span>}</dd></div>
+          </dl>
           <div className="diag-row">
-            {topic.latestQuizScore !== null && topic.latestQuizScore !== undefined ? (
-              <span><span className="num strong">{topic.latestQuizScore}%</span> <span className="muted small">on the latest check</span></span>
-            ) : (
-              <span className="muted small">Not taken yet. A short check suggests a readiness state from your score.</span>
-            )}
+            <span>
+              <span className="strong small">Diagnostic check</span>
+              <span className="muted small diag-note">
+                {(topic.latestQuizScore !== null && topic.latestQuizScore !== undefined) ? `Last check ${topic.latestQuizScore}% right` : 'A few quick questions to see where you stand'}
+              </span>
+            </span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDialog('diagnostic')}>
-              <ClipboardCheck size={14} /> {topic.latestQuizScore !== null && topic.latestQuizScore !== undefined ? 'Open check' : 'Start check'}
+              <ClipboardCheck size={14} /> {(topic.latestQuizScore !== null && topic.latestQuizScore !== undefined) ? 'Open check' : 'Start check'}
             </button>
           </div>
         </section>
 
+        {/* 3. Videos for this topic */}
         <TopicVideos key={topicId} topicId={topicId} plan={plan} />
 
-        <section className="drawer-section">
-          <h3>Readiness history</h3>
+        {/* 4. How readiness changed over time */}
+        <section className="topic-card">
+          <h3>History</h3>
           {!history ? (
             <SkeletonRows rows={2} />
           ) : history.length === 0 ? (
-            <p className="faint small">No changes recorded yet.</p>
+            <p className="faint small">No changes yet</p>
           ) : (
             <ol className="timeline">
               {[...history].reverse().map((h, i) => (

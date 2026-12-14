@@ -113,8 +113,8 @@ export default function TopicVideos({ topicId, plan }) {
   const fits = (v) => fitsSession(v) && !suggested.every(fitsSession)
 
   return (
-    <section className="drawer-section">
-      <h3>Learning resources</h3>
+    <section className="topic-card">
+      <h3>Videos</h3>
       {error && <Notice type="error">{error}</Notice>}
       {!data ? (
         !error && <SkeletonRows rows={3} />

@@ -258,13 +258,13 @@ export function Dialog({ title, description, onClose, children, footer, wide = f
   )
 }
 
-export function Drawer({ title, subtitle, onClose, children, actions }) {
+export function Drawer({ title, subtitle, onClose, children, actions, wide = false }) {
   const ref = useRef(null)
   const titleId = useId()
   useDialogBehaviour(ref, onClose)
   return (
     <div className="overlay drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside ref={ref} className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <aside ref={ref} className={`drawer ${wide ? 'drawer-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="drawer-head">
           <div style={{ minWidth: 0 }}>
             {subtitle && <div className="cell-sub">{subtitle}</div>}
