@@ -325,7 +325,7 @@ def test_db_connection():
             cursor.execute("SELECT version();")
             db_version = cursor.fetchone()[0]
 
-        return {"success": True, "message": "Successfully connected to Neon PostgreSQL!", "version": db_version}
+        return {"success": True, "message": "Connected to PostgreSQL.", "version": db_version}
     except Exception as e:
         return {"success": False, "message": "Database connection failed.", "error": str(e)}
     finally:

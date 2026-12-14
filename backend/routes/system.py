@@ -23,7 +23,7 @@ def health_check():
 
 @bp.route("/api/db-check", methods=["GET"])
 def db_check():
-    """Admin only: verify the connection to Neon PostgreSQL."""
+    """Admin only: verify the connection to PostgreSQL."""
     _, err = require_admin()
     if err:
         return err
