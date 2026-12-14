@@ -1,0 +1,161 @@
+/*
+ * StudyWise design tokens ("Calm precision").
+ * Graphite neutrals, one petrol accent, and red / amber / green only for meaning.
+ * Every text pair passes WCAG AA; ratios are in the Stage 1 report.
+ */
+:root {
+  color-scheme: light;
+
+  /* Neutrals */
+  --bg-canvas: #F7F8F8;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F2F3;
+  --bg-selected: #E8EAEB;
+  --border: #E4E6E7;
+  --border-strong: #D2D5D7;
+  --text-primary: #16191C;
+  --text-secondary: #4F565C;
+  --text-tertiary: #6B7279;
+
+  /* Accent: petrol */
+  --accent-subtle: #EEF6F8;
+  --accent-muted: #D6EAF0;
+  --accent: #0B6E8A;
+  --accent-hover: #095A72;
+  --accent-on: #FFFFFF;
+
+  /* Primary action (near-black in light, near-white in dark) */
+  --action: #16191C;
+  --action-hover: #2A2F34;
+  --action-on: #FFFFFF;
+  --logo-dot: #5BB8D4;
+
+  /* Chart palette: one family of calm colours that sit well together */
+  --chart-petrol: #0B6E8A;
+  --chart-sky: #4FA9C6;
+  --chart-sage: #5E9C7A;
+  --chart-sand: #D9A042;
+  --chart-clay: #D0704E;
+  --chart-rose: #C27B90;
+  --chart-rest: #DCE3E6;
+
+  /* Meaning */
+  --urgent: #B83A1B;
+  --urgent-bg: #FCEEE9;
+  --attention: #8A5A00;
+  --attention-bg: #FDF4E3;
+  --good: #1E7A4C;
+  --good-bg: #EAF5EE;
+  --neutral: #4F565C;
+  --neutral-bg: #F1F2F3;
+  --progress: #0B6E8A;
+  --progress-bg: #EEF6F8;
+
+  /* Course colours (dots and charts only) */
+  --course-1: #1A86A6;
+  --course-2: #C98A1B;
+  --course-3: #4E8B6A;
+  --course-4: #B5677D;
+  --course-5: #6B7A8F;
+  --course-6: #8C6D4F;
+
+  /* Type */
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Numbers use the sans face with tabular figures; no separate mono face */
+  --font-mono: var(--font-sans);
+  --text-display: 48px;
+  --text-title: 28px;
+  --text-section: 17px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-label: 12px;
+
+  /* Space (4 px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-20: 80px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --shadow-float: 0 8px 24px rgba(16, 19, 22, 0.12), 0 1px 2px rgba(16, 19, 22, 0.06);
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --content-max: 1200px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-med: 180ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0E1012;
+  --bg-surface: #15181B;
+  --bg-subtle: #1C2024;
+  --bg-selected: #252A2F;
+  --border: #272B30;
+  --border-strong: #363B41;
+  --text-primary: #ECEEF0;
+  --text-secondary: #A3A9AF;
+  --text-tertiary: #858C93;
+
+  --accent-subtle: #0F2A33;
+  --accent-muted: #16404D;
+  --accent: #5BB8D4;
+  --accent-hover: #7CC8DF;
+  --accent-on: #0E1012;
+
+  --action: #ECEEF0;
+  --action-hover: #FFFFFF;
+  --action-on: #0E1012;
+  --logo-dot: #0B6E8A;
+
+  --chart-petrol: #5BB8D4;
+  --chart-sky: #3D8EA7;
+  --chart-sage: #6FAA88;
+  --chart-sand: #E0B054;
+  --chart-clay: #E58A6A;
+  --chart-rose: #D08FA2;
+  --chart-rest: #2A3036;
+
+  --urgent: #F08A6C;
+  --urgent-bg: #3A1B12;
+  --attention: #E0B054;
+  --attention-bg: #33260C;
+  --good: #6CC795;
+  --good-bg: #13301F;
+  --neutral: #A3A9AF;
+  --neutral-bg: #1C2024;
+  --progress: #5BB8D4;
+  --progress-bg: #0F2A33;
+
+  --course-1: #4FA9C6;
+  --course-2: #D9A042;
+  --course-3: #6FAA88;
+  --course-4: #C98599;
+  --course-5: #8A97AA;
+  --course-6: #A88A6C;
+
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+}
