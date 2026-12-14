@@ -104,7 +104,7 @@ Then start the API:
 python app.py
 ```
 
-The terminal should show `Database connected`. The API runs at http://127.0.0.1:5000 and creates its tables on first start. If it stops with `Cannot start: ...`, `DATABASE_URL` is missing or wrong. A fresh database has no accounts, so create one with **Create an account** before signing in.
+The terminal should show `Database connected and tables ready`. The API runs at http://127.0.0.1:5000. On every start it creates missing tables and upgrades tables from older StudyWise versions without deleting data. If a table with a StudyWise name has a layout it cannot use, it is renamed to `<table>_old_<date>` (rows kept) and a new one is made, and the terminal says so. If it stops with `Cannot start: ...`, the message names the problem: usually `DATABASE_URL` is missing or wrong. A fresh database has no accounts, so create one with **Create an account** before signing in.
 
 ### 2. Frontend
 

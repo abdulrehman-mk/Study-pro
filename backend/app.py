@@ -54,10 +54,12 @@ for blueprint in (system, auth, profile, suggestions, courses, topics, planning,
     app.register_blueprint(blueprint.bp)
 
 # Create or upgrade the database schema at startup (safe to run repeatedly)
+db_setup_error = None
 try:
     init_db()
-except Exception:
-    logger.exception("Database init could not run at start")
+except Exception as e:
+    db_setup_error = str(e)
+    logger.error("%s", db_setup_error)
 
 
 @app.after_request
@@ -123,6 +125,10 @@ if __name__ == "__main__":
         logger.error("Cannot start: %s %s", db_check["message"], db_check.get("error", ""))
         logger.error("Fix DATABASE_URL in backend/.env, then run python app.py again.")
         sys.exit(1)
-    logger.info("Database connected")
+    if db_setup_error:
+        logger.error("Cannot start: %s", db_setup_error)
+        logger.error("If this database was made by another app, point DATABASE_URL at a new empty database.")
+        sys.exit(1)
+    logger.info("Database connected and tables ready")
     logger.info("Starting StudyWise backend on http://127.0.0.1:%s", port)
     app.run(host="127.0.0.1", port=port, debug=debug)
