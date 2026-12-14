@@ -85,9 +85,14 @@ export default function CourseDetail({ courseId }) {
   return (
     <div className="page">
       <PageHeader
-        back={<a href="#/courses" className="back-link"><ArrowLeft size={14} /> Courses</a>}
-        eyebrow={<span className="eyebrow-course"><CourseDot courseId={course.id} /><span>{course.creditHours ? `${course.creditHours} credit hours` : 'Course'}</span></span>}
         title={course.courseName}
+        description={
+          <span className="eyebrow-course">
+            <a href="#/courses" className="back-link"><ArrowLeft size={14} /> Courses</a>
+            <span className="faint">·</span>
+            <CourseDot courseId={course.id} /><span>{course.creditHours ? `${course.creditHours} credit hours` : 'Course'}</span>
+          </span>
+        }
         actions={
           <>
             <Menu label="Course actions" className="btn btn-secondary btn-icon-only" icon={<MoreHorizontal size={16} />} items={[

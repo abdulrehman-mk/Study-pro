@@ -1470,7 +1470,8 @@ a:hover .wordmark {
   margin: 0 auto;
 }
 
-.page.narrow {
+.page.narrow > :not(.page-header) {
+  width: 100%;
   max-width: 760px;
 }
 
@@ -1490,17 +1491,12 @@ a:hover .wordmark {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  min-height: 64px;
 }
 
 .page-header-text {
   min-width: 0;
   max-width: 720px;
-}
-
-.page-eyebrow {
-  margin-bottom: 4px;
-  color: var(--text-secondary);
-  font-size: var(--text-small);
 }
 
 .eyebrow-course {
@@ -1530,7 +1526,6 @@ a:hover .wordmark {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: var(--space-3);
   color: var(--text-secondary);
   font-size: var(--text-small);
 }
@@ -2784,4 +2779,47 @@ a:hover .wordmark {
 
 .week-done .score-track {
   width: 96px;
+}
+
+/* ---------- Smooth feel: soft hovers, gentle press, calm page entry ---------- */
+.page {
+  animation: rise var(--dur-med) var(--ease);
+}
+
+.topic-row,
+.session,
+.date-item,
+.link-cards a,
+.nav-item {
+  transition: background-color var(--dur-med) var(--ease), color var(--dur-med) var(--ease),
+    border-color var(--dur-med) var(--ease);
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn,
+.icon-btn {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease);
+}
+
+.score-fill,
+.readiness-bar span {
+  transition: width 400ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-fill,
+  .readiness-bar span {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled),
+  .icon-btn:active:not(:disabled) {
+    transform: none;
+  }
 }
