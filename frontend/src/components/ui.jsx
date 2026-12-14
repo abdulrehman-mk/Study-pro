@@ -29,11 +29,14 @@ export function CourseDot({ courseId }) {
   return <span className="course-dot" style={{ background: courseColor(courseId) }} aria-hidden="true" />
 }
 
-const PRIORITY_TONE = { High: 'urgent', Medium: 'attention', Low: 'neutral' }
-
+// Plain text with a small dot, not a pill
 export function PriorityBadge({ level }) {
   if (!level) return null
-  return <span className={`badge badge-${PRIORITY_TONE[level]}`}>{PRIORITY_LABEL[level]}</span>
+  return (
+    <span className={`level-text level-${level.toLowerCase()}`}>
+      <span className="level-dot" aria-hidden="true" />{PRIORITY_LABEL[level]}
+    </span>
+  )
 }
 
 const READINESS_BADGE = { well: 'good', improving: 'progress', practice: 'attention', revision: 'urgent', none: 'dashed' }

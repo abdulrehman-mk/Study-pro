@@ -413,8 +413,6 @@ a:hover .wordmark {
 }
 
 .story-level {
-  padding: 1px 7px;
-  border-radius: var(--radius-full);
   font-size: 11px;
   font-weight: 500;
 }
@@ -422,14 +420,12 @@ a:hover .wordmark {
 .story-ranked:has(.level-high) { --bar: #E58A6A; }
 .story-ranked:has(.level-medium) { --bar: #E0B054; }
 
-.level-high {
+.story-level.level-high {
   color: #F5A58C;
-  background: rgba(240, 138, 108, 0.14);
 }
 
-.level-medium {
+.story-level.level-medium {
   color: #E8BE6A;
-  background: rgba(224, 176, 84, 0.14);
 }
 
 .story-week {
@@ -1491,7 +1487,7 @@ a:hover .wordmark {
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
 }
@@ -2744,8 +2740,19 @@ a:hover .wordmark {
   background: var(--neutral);
 }
 
-.level-dot.level-high { background: var(--urgent); }
-.level-dot.level-medium { background: var(--attention); }
+.level-dot.level-high,
+.level-high .level-dot { background: var(--urgent); }
+.level-dot.level-medium,
+.level-medium .level-dot { background: var(--attention); }
+
+.level-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
 
 .why-list {
   display: grid;

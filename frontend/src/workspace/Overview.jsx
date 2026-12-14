@@ -23,6 +23,11 @@ function upcomingItems(courses) {
   return items.sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind))
 }
 
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+}
+
 export function Countdown({ date }) {
   const days = daysUntil(date)
   return <span className={`countdown ${days <= 7 ? 'soon' : ''}`}>{describeCountdown(days)}</span>
@@ -77,7 +82,7 @@ export default function Overview() {
   if (!courses) {
     return (
       <div className="page">
-        <PageHeader eyebrow={user.academicProgram} title="Overview" />
+        <PageHeader title="Dashboard" />
         <div className="panel"><SkeletonRows rows={5} /></div>
       </div>
     )
@@ -86,8 +91,7 @@ export default function Overview() {
   if (courses.length === 0) {
     return (
       <div className="page">
-        <PageHeader eyebrow={user.academicProgram} title={`Welcome, ${user.fullName.split(' ')[0]}`}
-          description="Set up your semester in three steps. Everything on this page fills in from what you add." />
+        <PageHeader title={`Welcome, ${user.fullName.split(' ')[0]}`} description="Set up your semester in three steps" />
         <ol className="onboarding">
           <li>
             <span className="num">1</span>
@@ -125,12 +129,12 @@ export default function Overview() {
   const nextExam = upcoming.find((u) => u.kind === 'Exam')
   const plannedToday = todays.filter((s) => s.status === 'planned')
 
+  // One short line: today's load and the next exam
+  const left = plannedToday.length
   const summary = [
-    todays.length
-      ? `${todays.length} ${todays.length === 1 ? 'session' : 'sessions'} today, ${hoursText(todays.reduce((a, s) => a + s.hours, 0))} in all`
-      : plan?.generatedAt ? 'No sessions planned today' : 'No study plan yet',
-    nextExam ? `next exam ${nextExam.title} ${describeCountdown(daysUntil(nextExam.date)).toLowerCase()}` : null,
-  ].filter(Boolean).join(', ')
+    !plan?.generatedAt ? 'No study plan yet' : left ? `${left} ${left === 1 ? 'session' : 'sessions'} left today` : 'Nothing left for today',
+    nextExam ? `${nextExam.title} exam ${describeCountdown(daysUntil(nextExam.date)).toLowerCase()}` : null,
+  ].filter(Boolean).join(' · ')
 
   // This week, Monday to Sunday
   const weekDays = plan
@@ -152,14 +156,12 @@ export default function Overview() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow={user.academicProgram}
-        title="Overview"
-        description={summary.charAt(0).toUpperCase() + summary.slice(1) + '.'}
+        title={`${greeting()}, ${user.fullName.split(' ')[0]}`}
+        description={summary}
         actions={
-          <>
-            <button type="button" className="btn btn-secondary" onClick={() => go('/plan')}><CalendarDays size={16} /> Study plan</button>
-            <button type="button" className="btn btn-primary" onClick={addCourse}><Plus size={16} /> Add course</button>
-          </>
+          <button type="button" className="btn btn-primary" onClick={() => go('/plan')}>
+            <CalendarDays size={16} /> {plan?.generatedAt ? 'Open study plan' : 'Build your plan'}
+          </button>
         }
       />
 
@@ -223,7 +225,7 @@ export default function Overview() {
         <section className="panel">
           <div className="panel-head">
             <h2>Study next</h2>
-            <button type="button" className="link-btn" onClick={() => go('/priorities')}>All priorities <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></button>
+            <button type="button" className="link-btn" onClick={() => go('/priorities')}>See all <ArrowRight size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /></button>
           </div>
           {!priorities ? (
             <SkeletonRows rows={4} />

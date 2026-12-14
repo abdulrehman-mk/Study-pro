@@ -42,7 +42,7 @@ export default function Priorities() {
   return (
     <div className="page">
       <PageHeader
-        title="Priorities"
+        title="What to study"
         description={priorities?.length ? (first ? `${first} ${first === 1 ? 'topic' : 'topics'} to study first` : 'Nothing urgent right now') : null}
         actions={courses?.length > 1 && (
           <select className="input toolbar-select" value={course} onChange={(e) => setCourse(e.target.value)} aria-label="Filter by course">

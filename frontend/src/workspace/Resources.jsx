@@ -35,8 +35,8 @@ export default function Resources() {
   return (
     <div className="page">
       <PageHeader
-        title="Resources"
-        description={data ? `${data.resources.length} saved ${data.resources.length === 1 ? 'video' : 'videos'} across your topics. Find new ones from any topic.` : null}
+        title="Saved videos"
+        description={data?.resources.length ? `${data.resources.length} ${data.resources.length === 1 ? 'video' : 'videos'} from your topics` : null}
       />
       {error && <Notice type="error">{error}</Notice>}
       {data && !data.configured && (

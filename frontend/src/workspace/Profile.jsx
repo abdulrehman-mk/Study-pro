@@ -42,7 +42,7 @@ export default function Profile() {
 
   return (
     <div className="page narrow">
-      <PageHeader title="Profile" description="Your details and the time you have for study each week." />
+      <PageHeader title="Profile" description="Your details and weekly study hours" />
 
       <section className="panel">
         <div className="panel-head"><h2>Account</h2></div>

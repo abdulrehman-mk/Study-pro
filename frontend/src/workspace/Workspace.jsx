@@ -32,12 +32,13 @@ export const useWorkspace = () => useContext(WorkspaceContext)
 
 // Ordered by how often a student opens them: today's view, the plan they
 // follow every day, the ranking behind it, then setup and saved videos
+// `short` is the label on the phone tab bar
 const NAV = [
-  { page: 'overview', label: 'Overview', icon: OverviewIcon },
-  { page: 'plan', label: 'Study plan', icon: PlanIcon },
-  { page: 'priorities', label: 'Priorities', icon: PrioritiesIcon },
-  { page: 'courses', label: 'Courses', icon: CoursesIcon },
-  { page: 'resources', label: 'Resources', icon: ResourcesIcon },
+  { page: 'overview', label: 'Dashboard', short: 'Home', icon: OverviewIcon },
+  { page: 'plan', label: 'Study plan', short: 'Plan', icon: PlanIcon },
+  { page: 'priorities', label: 'What to study', short: 'Study', icon: PrioritiesIcon },
+  { page: 'courses', label: 'Courses', short: 'Courses', icon: CoursesIcon },
+  { page: 'resources', label: 'Saved videos', short: 'Videos', icon: ResourcesIcon },
 ]
 
 const initials = (name) =>
@@ -222,10 +223,10 @@ export default function Workspace({ user, onUserChange, onSignOut, theme, onTogg
         </div>
 
         <nav className="tabbar" aria-label="Main navigation">
-          {NAV.map(({ page: p, label, icon: Icon }) => (
+          {NAV.map(({ page: p, short, icon: Icon }) => (
             <a key={p} href={`#/${p}`} aria-current={activeNav === p ? 'page' : undefined}>
               <Icon size={20} />
-              <span>{label === 'Study plan' ? 'Plan' : label}</span>
+              <span>{short}</span>
             </a>
           ))}
         </nav>

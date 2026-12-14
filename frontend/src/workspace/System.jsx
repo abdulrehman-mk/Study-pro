@@ -33,7 +33,7 @@ export default function System() {
 
   return (
     <div className="page narrow">
-      <PageHeader title="System status" description="Visible to administrators only." />
+      <PageHeader title="System status" description="Only admins see this page" />
       {error && <Notice type="error">{error}</Notice>}
       <section className="panel">
         <div className="panel-head"><h2>Totals</h2></div>

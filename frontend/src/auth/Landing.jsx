@@ -34,7 +34,7 @@ function FeatureVisual({ kind }) {
         {[['Memory Management', 'High'], ['Indexing & B-Trees', 'High'], ['Eigenvalues', 'Medium']].map(([t, l]) => (
           <div key={t} className="fv-row">
             <span className="fv-name">{t}</span>
-            <span className={`badge badge-${l === 'High' ? 'urgent' : 'attention'}`}>{PRIORITY_LABEL[l]}</span>
+            <span className={`level-text level-${l.toLowerCase()}`}><span className="level-dot" aria-hidden="true" />{PRIORITY_LABEL[l]}</span>
           </div>
         ))}
       </div>

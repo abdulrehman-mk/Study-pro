@@ -32,7 +32,7 @@ export default function Courses() {
     <div className="page">
       <PageHeader
         title="Courses"
-        description={courses ? `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}, ${topicCount} topics. Sorted by the nearest exam.` : null}
+        description={courses ? `${courses.length} ${courses.length === 1 ? 'course' : 'courses'} · ${topicCount} ${topicCount === 1 ? 'topic' : 'topics'}` : null}
         actions={<button type="button" className="btn btn-primary" onClick={addCourse}><Plus size={16} /> Add course</button>}
       />
       <section className="panel">

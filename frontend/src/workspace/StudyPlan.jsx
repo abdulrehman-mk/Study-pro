@@ -66,8 +66,8 @@ export default function StudyPlan() {
         title="Study plan"
         description={
           hasPlan
-            ? `Built ${formatTimestamp(plan.generatedAt)}`
-            : 'Turn your priorities and study hours into daily sessions before each exam.'
+            ? `Updated ${formatTimestamp(plan.generatedAt)}`
+            : 'Daily sessions from your priorities and study hours'
         }
         actions={
           <>
